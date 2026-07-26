@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Tamaño de Posición</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E1420; --panel:#161E2E; --panel-2:#1B2436; --inset:#111A29;
+    --line:#26324A; --line-soft:#1F2A3E;
+    --text:#E6ECF5; --muted:#8593AC; --muted-2:#5E6B85;
+    --gold:#F5B841; --gold-dim:rgba(245,184,65,.14);
+    --coral:#F0685F; --coral-dim:rgba(240,104,95,.13);
+    --green:#5FB98E; --green-dim:rgba(95,185,142,.13);
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:
+      radial-gradient(1100px 600px at 82% -8%, rgba(245,184,65,.06), transparent 60%),
+      radial-gradient(900px 500px at 0% 100%, rgba(63,120,200,.07), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.5;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    padding:clamp(18px,4vw,48px) clamp(14px,4vw,32px) 56px;
+  }
+  .wrap{max-width:1120px;margin:0 auto}
+
+  /* Header */
+  header{margin-bottom:clamp(22px,4vw,36px);max-width:640px}
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:500;
+    letter-spacing:.22em;text-transform:uppercase;color:var(--gold);
+    display:flex;align-items:center;gap:10px;margin-bottom:14px;
+  }
+  .eyebrow::before{content:"";width:24px;height:1px;background:var(--gold);opacity:.6}
+  h1{
+    font-family:'Space Grotesk',sans-serif;font-weight:600;
+    font-size:clamp(28px,5vw,44px);line-height:1.04;letter-spacing:-.02em;
+    margin-bottom:12px;
+  }
+  h1 span{color:var(--gold)}
+  .sub{color:var(--muted);font-size:clamp(14px,1.6vw,16px);max-width:52ch}
+
+  /* Grid */
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(14px,2vw,22px);align-items:start}
+  @media(max-width:820px){.grid{grid-template-columns:1fr}}
+
+  .card{
+    background:linear-gradient(180deg,var(--panel),#141C2A);
+    border:1px solid var(--line-soft);border-radius:var(--radius);
+    padding:clamp(18px,2.6vw,26px);
+  }
+  .card-label{
+    font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;
+    letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);
+    margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;
+  }
+  .card-label .dot{width:6px;height:6px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+
+  /* Fields */
+  .field{margin-bottom:17px}
+  .field:last-child{margin-bottom:0}
+  label{display:block;font-size:13px;font-weight:500;color:var(--text);margin-bottom:7px}
+  .hint{font-size:12px;color:var(--muted);font-weight:400}
+  .input-shell{position:relative;display:flex;align-items:center}
+  .input-shell .prefix{
+    position:absolute;left:14px;font-family:'JetBrains Mono',monospace;
+    color:var(--muted);font-size:14px;pointer-events:none;
+  }
+  input[type=number]{
+    width:100%;background:var(--inset);border:1px solid var(--line);
+    border-radius:10px;color:var(--text);font-family:'JetBrains Mono',monospace;
+    font-size:15px;font-weight:500;padding:12px 14px 12px 30px;transition:border-color .15s,box-shadow .15s;
+  }
+  input.no-prefix{padding-left:14px}
+  input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  input[type=number]{-moz-appearance:textfield}
+  input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-dim)}
+  input.err{border-color:var(--coral);box-shadow:0 0 0 3px var(--coral-dim)}
+  .subhint{font-size:12px;margin-top:6px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+  .subhint b{color:var(--gold);font-weight:700}
+  .subhint.warn{color:var(--coral)}
+
+  /* Segmented toggle */
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--inset);border:1px solid var(--line);border-radius:10px;padding:4px}
+  .seg button{
+    border:none;background:transparent;color:var(--muted);cursor:pointer;
+    font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+    padding:9px 8px;border-radius:7px;transition:background .15s,color .15s;
+  }
+  .seg button.active[data-dir=long]{background:var(--green-dim);color:var(--green)}
+  .seg button.active[data-dir=short]{background:var(--coral-dim);color:var(--coral)}
+
+  /* Leverage */
+  .lev-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+  .lev-val{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;color:var(--gold)}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:5px;
+    background:linear-gradient(90deg,var(--gold) var(--fill,10%),var(--line) var(--fill,10%));
+    cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold);
+    border:3px solid var(--panel);box-shadow:0 0 0 1px var(--gold),0 2px 6px rgba(0,0,0,.4);cursor:pointer;
+  }
+  input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--gold);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--gold);cursor:pointer}
+
+  /* Results ledger */
+  .primary{
+    display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line-soft);
+    border:1px solid var(--line-soft);border-radius:12px;overflow:hidden;margin-bottom:1px;
+  }
+  .primary .cell{background:var(--panel-2);padding:16px 18px}
+  .cell .k{font-size:12px;color:var(--muted);margin-bottom:7px;font-weight:500}
+  .cell .v{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:clamp(20px,3.4vw,27px);letter-spacing:-.01em;line-height:1}
+  .cell .v.gold{color:var(--gold)}
+  .stats{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line-soft);
+    border:1px solid var(--line-soft);border-top:none;border-radius:0 0 12px 12px;overflow:hidden;margin-bottom:20px;
+  }
+  .stats .cell{background:var(--panel-2);padding:13px 14px}
+  .stats .v{font-size:15px;font-weight:500;color:var(--text)}
+  @media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+
+  .flash{animation:flash .5s ease}
+  @keyframes flash{0%{color:#fff;transform:translateY(-1px)}100%{}}
+
+  /* Price ladder */
+  .ladder-wrap{margin:4px 0 20px}
+  .ladder-title{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted-2);margin-bottom:14px}
+  .ladder{position:relative;height:230px;margin:8px 44px 8px 8px;border-left:2px solid var(--line)}
+  .mark{position:absolute;left:0;right:-44px;transition:top .45s cubic-bezier(.2,.7,.2,1)}
+  .mark .bar{height:1px;width:100%;position:relative}
+  .mark .bar::before{content:"";position:absolute;left:-6px;top:-3px;width:7px;height:7px;border-radius:50%}
+  .mark .tag{position:absolute;left:14px;top:-18px;font-size:11px;font-weight:600;letter-spacing:.02em}
+  .mark .price{position:absolute;right:0;top:-18px;transform:translateX(105%);font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500;white-space:nowrap}
+  .mark.entry .bar{background:var(--gold)} .mark.entry .bar::before{background:var(--gold)} .mark.entry .tag,.mark.entry .price{color:var(--gold)}
+  .mark.stop .bar{background:var(--muted)} .mark.stop .bar::before{background:var(--muted)} .mark.stop .tag,.mark.stop .price{color:var(--muted)}
+  .mark.liq .bar{background:var(--coral);opacity:.9} .mark.liq .bar::before{background:var(--coral)} .mark.liq .tag,.mark.liq .price{color:var(--coral)}
+  .mark.tp .bar{background:var(--green)} .mark.tp .bar::before{background:var(--green)} .mark.tp .tag,.mark.tp .price{color:var(--green)}
+  .mark .bar{border-top:1px dashed transparent}
+  .mark.entry .bar,.mark.tp .bar,.mark.liq .bar{border:none}
+  .mark.stop .bar{background:transparent;border-top:1px dashed var(--muted)}
+
+  /* Scenario rows */
+  .scenario{border-top:1px solid var(--line-soft);padding-top:16px}
+  .scn-head{font-size:12px;color:var(--muted-2);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:11px}
+  .row{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0}
+  .row .rk{font-size:14px;color:var(--muted)}
+  .row .rv{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px}
+  .rv.loss{color:var(--coral)} .rv.gain{color:var(--green)} .rv.neutral{color:var(--text)}
+
+  /* Warning banner */
+  .banner{display:flex;gap:12px;align-items:flex-start;border-radius:11px;padding:13px 15px;margin-top:18px;font-size:13.5px;line-height:1.45;border:1px solid}
+  .banner .ico{flex-shrink:0;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:1px}
+  .banner.ok{background:var(--green-dim);border-color:rgba(95,185,142,.3);color:#bfe6d3}
+  .banner.ok .ico{background:var(--green);color:#0E1420}
+  .banner.caution{background:var(--gold-dim);border-color:rgba(245,184,65,.3);color:#f3dcaa}
+  .banner.caution .ico{background:var(--gold);color:#0E1420}
+  .banner.danger{background:var(--coral-dim);border-color:rgba(240,104,95,.35);color:#f6c2be}
+  .banner.danger .ico{background:var(--coral);color:#0E1420}
+  .banner b{color:#fff;font-weight:700}
+
+  /* Footer / formulas */
+  footer{margin-top:clamp(24px,4vw,40px)}
+  details{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);overflow:hidden}
+  summary{cursor:pointer;padding:16px 20px;font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:15px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--gold);font-size:20px;font-family:'JetBrains Mono',monospace}
+  details[open] summary::after{content:"–"}
+  .formulas{padding:0 20px 20px;border-top:1px solid var(--line-soft);margin-top:-1px}
+  .fx{padding:15px 0;border-bottom:1px solid var(--line-soft);display:grid;grid-template-columns:26px 1fr;gap:12px}
+  .fx:last-child{border-bottom:none}
+  .fx .n{font-family:'JetBrains Mono',monospace;color:var(--gold);font-weight:700}
+  .fx .name{font-weight:600;font-size:14px;margin-bottom:5px}
+  .fx code{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--muted);display:block;background:var(--inset);padding:8px 11px;border-radius:7px;border:1px solid var(--line-soft);overflow-x:auto}
+  .disclaimer{color:var(--muted-2);font-size:12px;line-height:1.6;margin-top:16px;max-width:80ch}
+  .disclaimer b{color:var(--muted)}
+
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Gestión de riesgo · Position sizing</div>
+    <h1>Calculadora de <span>tamaño de posición</span></h1>
+    <p class="sub">Dimensiona la operación a partir de la pérdida que aceptas, no de una cantidad al azar. Cambia cualquier valor y los resultados se recalculan al instante.</p>
+  </header>
+
+  <div class="grid">
+    <!-- INPUTS -->
+    <section class="card">
+      <div class="card-label"><span>Parámetros</span></div>
+
+      <div class="field">
+        <label for="capital">Capital total</label>
+        <div class="input-shell"><span class="prefix">$</span>
+          <input type="number" id="capital" value="10000" min="0" step="100" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="riskPct">Riesgo por operación <span class="hint">(% del capital)</span></label>
+        <div class="input-shell">
+          <input type="number" id="riskPct" class="no-prefix" value="1" min="0" step="0.1" inputmode="decimal">
+        </div>
+        <div class="subhint" id="riskAmt"></div>
+      </div>
+
+      <div class="field">
+        <label>Dirección</label>
+        <div class="seg" id="seg">
+          <button type="button" data-dir="long" class="active">Largo (compra)</button>
+          <button type="button" data-dir="short">Corto (venta)</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="entry">Precio de entrada</label>
+        <div class="input-shell"><span class="prefix">$</span>
+          <input type="number" id="entry" value="2000" min="0" step="0.01" inputmode="decimal">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="stop">Precio de stop-loss</label>
+        <div class="input-shell"><span class="prefix">$</span>
+          <input type="number" id="stop" value="1900" min="0" step="0.01" inputmode="decimal">
+        </div>
+        <div class="subhint" id="stopHint"></div>
+      </div>
+
+      <div class="field">
+        <label for="lev">Apalancamiento</label>
+        <div class="lev-top">
+          <span class="hint">Multiplica tu exposición</span>
+          <span class="lev-val" id="levVal">10x</span>
+        </div>
+        <input type="range" id="lev" min="1" max="100" value="10" step="1">
+        <div class="subhint" id="maxLevHint"></div>
+      </div>
+
+      <div class="field">
+        <label for="tp">Precio objetivo <span class="hint">(opcional · para R:B)</span></label>
+        <div class="input-shell"><span class="prefix">$</span>
+          <input type="number" id="tp" value="2200" min="0" step="0.01" inputmode="decimal">
+        </div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="card">
+      <div class="card-label"><span>Resultado de la posición</span><span class="dot"></span></div>
+
+      <div class="primary">
+        <div class="cell"><div class="k">Tamaño de la posición</div><div class="v gold" id="oPos">—</div></div>
+        <div class="cell"><div class="k">Margen requerido</div><div class="v" id="oMargin">—</div></div>
+      </div>
+      <div class="stats">
+        <div class="cell"><div class="k">Cantidad</div><div class="v" id="oUnits">—</div></div>
+        <div class="cell"><div class="k">Capital libre</div><div class="v" id="oFree">—</div></div>
+        <div class="cell"><div class="k">Distancia al stop</div><div class="v" id="oDist">—</div></div>
+        <div class="cell"><div class="k">Exposición s/ capital</div><div class="v" id="oExp">—</div></div>
+      </div>
+
+      <div class="ladder-wrap">
+        <div class="ladder-title">Escala de precios</div>
+        <div class="ladder" id="ladder"></div>
+      </div>
+
+      <div class="scenario">
+        <div class="scn-head">Si el precio toca el stop-loss</div>
+        <div class="row"><span class="rk">Pérdida</span><span class="rv loss" id="oLoss">—</span></div>
+        <div class="row"><span class="rk">Cuenta después de la pérdida</span><span class="rv neutral" id="oAcc">—</span></div>
+      </div>
+
+      <div class="scenario" id="tpBlock">
+        <div class="scn-head">Si el precio toca el objetivo</div>
+        <div class="row"><span class="rk">Ganancia</span><span class="rv gain" id="oProfit">—</span></div>
+        <div class="row"><span class="rk">Relación riesgo / beneficio</span><span class="rv gain" id="oRR">—</span></div>
+      </div>
+
+      <div class="banner ok" id="banner">
+        <span class="ico">i</span>
+        <span id="bannerText">Introduce valores válidos para calcular.</span>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <details>
+      <summary>Cómo se calcula</summary>
+      <div class="formulas">
+        <div class="fx"><span class="n">1</span><div>
+          <div class="name">Distancia al stop-loss</div>
+          <code>Distancia = |Entrada − Stop| ÷ Entrada</code>
+        </div></div>
+        <div class="fx"><span class="n">2</span><div>
+          <div class="name">Tamaño de la posición</div>
+          <code>Posición = (Capital × Riesgo%) ÷ Distancia</code>
+        </div></div>
+        <div class="fx"><span class="n">3</span><div>
+          <div class="name">Margen (capital propio)</div>
+          <code>Margen = Posición ÷ Apalancamiento</code>
+        </div></div>
+        <div class="fx"><span class="n">4</span><div>
+          <div class="name">Liquidación aproximada</div>
+          <code>Liq ≈ Entrada × (1 ∓ 1 ÷ Apalancamiento)</code>
+        </div></div>
+      </div>
+    </details>
+    <p class="disclaimer">
+      <b>Nota:</b> el precio de liquidación es aproximado: asume margen aislado y no incluye comisiones, funding, margen de mantenimiento ni deslizamiento (slippage), por lo que la liquidación real suele quedar algo más cerca de la entrada. Esta herramienta es educativa y no constituye asesoramiento financiero.
+    </p>
+  </footer>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const els = {
+    capital:$('capital'), riskPct:$('riskPct'), entry:$('entry'), stop:$('stop'),
+    lev:$('lev'), tp:$('tp'), levVal:$('levVal'),
+    riskAmt:$('riskAmt'), stopHint:$('stopHint'), maxLevHint:$('maxLevHint'),
+    oPos:$('oPos'), oMargin:$('oMargin'), oUnits:$('oUnits'), oFree:$('oFree'),
+    oDist:$('oDist'), oExp:$('oExp'), oLoss:$('oLoss'), oAcc:$('oAcc'),
+    oProfit:$('oProfit'), oRR:$('oRR'), tpBlock:$('tpBlock'),
+    ladder:$('ladder'), banner:$('banner'), bannerText:$('bannerText'), seg:$('seg')
+  };
+  let dir = 'long';
+
+  const money = x => '$' + Number(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const units = x => Number(x).toLocaleString('en-US',{maximumFractionDigits: x!==0 && Math.abs(x)<1 ? 6 : 4});
+  const pct = x => x.toFixed(2) + '%';
+  const numX = x => (x>=10?x.toFixed(0):x.toFixed(1)) + 'x';
+  const val = el => { const n = parseFloat(el.value); return isNaN(n)?0:n; };
+
+  const prev = {};
+  function set(el, txt){
+    if(prev[el.id]!==undefined && prev[el.id]!==txt){ el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+    prev[el.id]=txt; el.textContent=txt;
+  }
+  function dash(){ ['oPos','oMargin','oUnits','oFree','oDist','oExp','oLoss','oAcc','oProfit','oRR']
+    .forEach(k=>{els[k].textContent='—'; delete prev[k];}); els.ladder.innerHTML=''; }
+
+  function banner(type, html){
+    els.banner.className = 'banner ' + type;
+    els.banner.querySelector('.ico').textContent = type==='danger'?'!':type==='caution'?'!':'i';
+    els.bannerText.innerHTML = html;
+  }
+
+  function ladder(points){
+    const prices = points.map(p=>p.price);
+    let min = Math.min(...prices), max = Math.max(...prices);
+    if(max===min){ max+=1; min-=1; }
+    const pad = (max-min)*0.14; min-=pad; max+=pad;
+    els.ladder.innerHTML = points.map(p=>{
+      const top = (1 - (p.price-min)/(max-min)) * 100;
+      return `<div class="mark ${p.cls}" style="top:${top}%">
+        <div class="bar"></div>
+        <div class="tag">${p.tag}</div>
+        <div class="price">${money(p.price)}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function compute(){
+    const capital=val(els.capital), riskPct=val(els.riskPct);
+    const entry=val(els.entry), stop=val(els.stop);
+    let lev=val(els.lev); if(lev<1) lev=1;
+    const tpRaw=els.tp.value.trim(); const tp = tpRaw===''?null:parseFloat(tpRaw);
+
+    els.levVal.textContent = numX(lev);
+    els.lev.style.setProperty('--fill', ((lev-1)/(100-1)*100)+'%');
+    const riskAmount = capital*riskPct/100;
+    els.riskAmt.innerHTML = capital>0 && riskPct>0 ? `= <b>${money(riskAmount)}</b> en riesgo` : '';
+
+    // validation of stop side
+    els.stop.classList.remove('err');
+    els.stopHint.className='subhint'; els.stopHint.textContent='';
+    let stopError=false;
+    if(entry>0 && stop>0){
+      if(dir==='long' && stop>=entry){ stopError=true; els.stopHint.className='subhint warn'; els.stopHint.textContent='En largo, el stop debe estar por debajo de la entrada.'; }
+      if(dir==='short' && stop<=entry){ stopError=true; els.stopHint.className='subhint warn'; els.stopHint.textContent='En corto, el stop debe estar por encima de la entrada.'; }
+      if(stopError) els.stop.classList.add('err');
+    }
+
+    if(!(capital>0) || !(riskPct>0) || !(entry>0) || !(stop>0) || stopError){
+      dash(); els.maxLevHint.textContent='';
+      banner('caution','Introduce capital, riesgo, entrada y stop válidos para calcular.');
+      return;
+    }
+
+    const dist = Math.abs(entry-stop)/entry;            // 0–1
+    const position = riskAmount/dist;                    // $
+    const qty = position/entry;                          // units of asset
+    const margin = position/lev;                         // $
+    const free = capital-margin;                         // $
+    const lossAtStop = position*dist;                    // = riskAmount
+    const accAfter = capital-lossAtStop;
+    const exposure = position/capital*100;
+    const maxLev = 1/dist;                               // liq move == stop move
+
+    set(els.oPos, money(position));
+    set(els.oMargin, money(margin));
+    set(els.oUnits, units(qty));
+    set(els.oFree, money(free));
+    set(els.oDist, pct(dist*100));
+    set(els.oExp, pct(exposure));
+    set(els.oLoss, '−'+money(lossAtStop));
+    set(els.oAcc, money(accAfter));
+
+    els.maxLevHint.innerHTML = `Máx. antes de liquidación ≈ <b>${numX(maxLev)}</b>`;
+
+    // liquidation price
+    const liq = dir==='long' ? entry*(1-1/lev) : entry*(1+1/lev);
+
+    // take profit
+    let tpValid=false, profit=0, rr=0;
+    if(tp!==null && !isNaN(tp) && tp>0){
+      if(dir==='long' && tp>entry){ profit = position*(tp-entry)/entry; tpValid=true; }
+      if(dir==='short' && tp<entry){ profit = position*(entry-tp)/entry; tpValid=true; }
+    }
+    if(tpValid){
+      rr = profit/riskAmount;
+      els.tpBlock.style.display='block';
+      set(els.oProfit,'+'+money(profit));
+      set(els.oRR,'1 : '+rr.toFixed(2));
+    } else { els.tpBlock.style.display='none'; }
+
+    // ladder points
+    const pts = [
+      {price:entry, cls:'entry', tag:'Entrada'},
+      {price:stop,  cls:'stop',  tag:'Stop'},
+      {price:liq,   cls:'liq',   tag:'Liquidación'}
+    ];
+    if(tpValid) pts.push({price:tp, cls:'tp', tag:'Objetivo'});
+    ladder(pts);
+
+    // warnings: leverage vs liquidation
+    const liqBeforeStop = dir==='long' ? liq>=stop : liq<=stop;
+    if(margin>capital){
+      banner('danger', `El margen requerido (<b>${money(margin)}</b>) supera tu capital total. Reduce el tamaño de la operación o sube el apalancamiento.`);
+    } else if(liqBeforeStop){
+      banner('danger', `Apalancamiento demasiado alto: la liquidación (~<b>${money(liq)}</b>) ocurriría <b>antes</b> de tu stop. Bájalo a ${numX(Math.floor(maxLev))} o menos.`);
+    } else if(lev >= maxLev*0.75){
+      banner('caution', `La liquidación (~<b>${money(liq)}</b>) queda cerca de tu stop. Con comisiones y funding podrías liquidarte antes. Considera bajar a ~${numX(Math.floor(maxLev*0.6))}.`);
+    } else {
+      banner('ok', `Riesgo controlado: si el stop se ejecuta pierdes <b>${money(lossAtStop)}</b> (${pct(riskPct)} del capital) y tu cuenta queda en <b>${money(accAfter)}</b>. La liquidación (~${money(liq)}) está muy por detrás del stop.`);
+    }
+  }
+
+  ['capital','riskPct','entry','stop','lev','tp'].forEach(k=>els[k].addEventListener('input',compute));
+  els.seg.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    dir=b.dataset.dir;
+    els.seg.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
+    compute();
+  });
+  compute();
+})();
+</script>
+</body>
+</html>
