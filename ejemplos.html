@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ejemplos de uso · Mesa de Riesgo</title>
+<meta name="description" content="Ejemplos paso a paso de cómo usar las calculadoras de tamaño de posición, ATR y Kelly.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="inner">
+    <a class="brand" href="index.html"><span class="mk"></span>Mesa de Riesgo</a>
+    <div class="nav-links">
+      <a href="index.html">Calculadora</a>
+      <a href="ejemplos.html" class="active">Ejemplos</a>
+    </div>
+  </div>
+</nav>
+
+<main class="wrap">
+  <header class="page-head">
+    <div class="eyebrow">Guía de uso · Paso a paso</div>
+    <h1>Cómo usar <span class="hl">las calculadoras</span></h1>
+  </header>
+
+  <p class="lede">Cada ejemplo parte de una situación real y muestra <b>qué introduces</b> y <b>qué obtienes</b>. La idea de fondo es siempre la misma: decides cuánto estás dispuesto a perder y la calculadora te dice el tamaño exacto de la posición para que, si te equivocas, la pérdida sea justo esa y ni un dólar más.</p>
+
+  <!-- Ejemplo 1 -->
+  <article class="example">
+    <div class="ex-tag"><span class="num">1</span> Tamaño de posición · largo</div>
+    <h2 class="ex-title">Elena compra Ethereum</h2>
+    <p class="ex-scene">Elena tiene una cuenta de <b>$10,000</b> y su regla es no arriesgar más del <b>1%</b> ($100) por operación. Ve una entrada en ETH a <b>$2,000</b> y, por análisis técnico, sabe que si el precio pierde el soporte de <b>$1,900</b> su idea está mal. Quiere usar <b>10x</b> de apalancamiento y tiene un objetivo en $2,200.</p>
+
+    <div class="io">
+      <div class="col">
+        <div class="col-head">Lo que introduces</div>
+        <div class="li"><span class="lbl">Capital total</span><span class="num">$10,000</span></div>
+        <div class="li"><span class="lbl">Riesgo por operación</span><span class="num">1%</span></div>
+        <div class="li"><span class="lbl">Dirección</span><span class="num green">Largo</span></div>
+        <div class="li"><span class="lbl">Precio de entrada</span><span class="num">$2,000</span></div>
+        <div class="li"><span class="lbl">Stop-loss</span><span class="num">$1,900</span></div>
+        <div class="li"><span class="lbl">Apalancamiento</span><span class="num">10x</span></div>
+        <div class="li"><span class="lbl">Objetivo</span><span class="num">$2,200</span></div>
+      </div>
+      <div class="col">
+        <div class="col-head out">Lo que obtienes</div>
+        <div class="li"><span class="lbl">Distancia al stop</span><span class="num">5.00%</span></div>
+        <div class="li"><span class="lbl">Tamaño de la posición</span><span class="num gold">$2,000</span></div>
+        <div class="li"><span class="lbl">Cantidad</span><span class="num">1 ETH</span></div>
+        <div class="li"><span class="lbl">Margen requerido</span><span class="num">$200</span></div>
+        <div class="li"><span class="lbl">Capital libre</span><span class="num">$9,800</span></div>
+        <div class="li"><span class="lbl">Si toca el stop</span><span class="num coral">−$100 → $9,900</span></div>
+        <div class="li"><span class="lbl">Si toca el objetivo</span><span class="num green">+$200 · R:B 1:2</span></div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step"><span class="idx"></span><div class="body">Abre la pestaña <b>Tamaño de posición</b> y escribe capital, riesgo, entrada y stop.</div></div>
+      <div class="step"><span class="idx"></span><div class="body">La distancia al stop sale <span class="mono">(2000 − 1900) ÷ 2000 = 5%</span>. Como arriesga $100 a un 5%, la posición debe ser <span class="mono">100 ÷ 0.05 = $2,000</span>.</div></div>
+      <div class="step"><span class="idx"></span><div class="body">Con 10x, el margen es <span class="mono">2000 ÷ 10 = $200</span>. Elena solo bloquea $200 y deja $9,800 libres.</div></div>
+      <div class="step"><span class="idx"></span><div class="body">El aviso queda en <b class="muted">verde</b>: la liquidación (~$1,800) está por detrás del stop, así que el riesgo real es exactamente $100.</div></div>
+    </div>
+
+    <div class="banner ok tip"><span class="ico">i</span><span>Regla de oro: primero fijas la pérdida que aceptas, y de ahí sale el tamaño. Nunca al revés.</span></div>
+  </article>
+
+  <!-- Ejemplo 2 -->
+  <article class="example">
+    <div class="ex-tag"><span class="num">2</span> Tamaño de posición · corto</div>
+    <h2 class="ex-title">Un corto en Bitcoin</h2>
+    <p class="ex-scene">Con cuenta de <b>$15,000</b> y riesgo del <b>1%</b> ($150), un trader vende en corto BTC a <b>$70,000</b> y coloca el stop <b>por encima</b>, en $71,400 (donde la ruptura fallaría). Objetivo en $67,200, apalancamiento 8x. En corto el stop va arriba y el objetivo abajo: activa el botón <b>Corto</b>.</p>
+
+    <div class="io">
+      <div class="col">
+        <div class="col-head">Lo que introduces</div>
+        <div class="li"><span class="lbl">Capital total</span><span class="num">$15,000</span></div>
+        <div class="li"><span class="lbl">Riesgo por operación</span><span class="num">1%</span></div>
+        <div class="li"><span class="lbl">Dirección</span><span class="num coral">Corto</span></div>
+        <div class="li"><span class="lbl">Precio de entrada</span><span class="num">$70,000</span></div>
+        <div class="li"><span class="lbl">Stop-loss</span><span class="num">$71,400</span></div>
+        <div class="li"><span class="lbl">Apalancamiento</span><span class="num">8x</span></div>
+        <div class="li"><span class="lbl">Objetivo</span><span class="num">$67,200</span></div>
+      </div>
+      <div class="col">
+        <div class="col-head out">Lo que obtienes</div>
+        <div class="li"><span class="lbl">Distancia al stop</span><span class="num">2.00%</span></div>
+        <div class="li"><span class="lbl">Tamaño de la posición</span><span class="num gold">$7,500</span></div>
+        <div class="li"><span class="lbl">Cantidad</span><span class="num">0.107143 BTC</span></div>
+        <div class="li"><span class="lbl">Margen requerido</span><span class="num">$937.50</span></div>
+        <div class="li"><span class="lbl">Capital libre</span><span class="num">$14,062.50</span></div>
+        <div class="li"><span class="lbl">Si toca el stop</span><span class="num coral">−$150 → $14,850</span></div>
+        <div class="li"><span class="lbl">Si toca el objetivo</span><span class="num green">+$300 · R:B 1:2</span></div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step"><span class="idx"></span><div class="body">Un stop más ceñido (2% en vez de 5%) permite una posición más grande para el mismo riesgo: <span class="mono">150 ÷ 0.02 = $7,500</span>.</div></div>
+      <div class="step"><span class="idx"></span><div class="body">Es la lección clave: cuanto más cerca el stop, mayor puede ser la posición sin subir el riesgo. Pero un stop demasiado ceñido salta con el ruido normal del mercado.</div></div>
+    </div>
+  </article>
+
+  <!-- Ejemplo 3 -->
+  <article class="example">
+    <div class="ex-tag"><span class="num">3</span> Stop por volatilidad (ATR)</div>
+    <h2 class="ex-title">Dejar que la volatilidad ponga el stop</h2>
+    <p class="ex-scene">En vez de elegir un precio "a ojo", este trader coloca el stop a <b>2 × ATR</b> de la entrada. Con BTC a <b>$60,000</b> y un ATR de <b>$1,500</b>, el stop se aleja lo justo para no saltar con el vaivén normal. Cuenta de $20,000, riesgo 1%, 5x. Usa la pestaña <b>Stop por volatilidad</b>.</p>
+
+    <div class="io">
+      <div class="col">
+        <div class="col-head">Lo que introduces</div>
+        <div class="li"><span class="lbl">Capital total</span><span class="num">$20,000</span></div>
+        <div class="li"><span class="lbl">Riesgo por operación</span><span class="num">1%</span></div>
+        <div class="li"><span class="lbl">Precio de entrada</span><span class="num">$60,000</span></div>
+        <div class="li"><span class="lbl">ATR</span><span class="num">$1,500</span></div>
+        <div class="li"><span class="lbl">Multiplicador</span><span class="num">2 × ATR</span></div>
+        <div class="li"><span class="lbl">Apalancamiento</span><span class="num">5x</span></div>
+      </div>
+      <div class="col">
+        <div class="col-head out">Lo que obtienes</div>
+        <div class="li"><span class="lbl">Stop calculado</span><span class="num gold">$57,000</span></div>
+        <div class="li"><span class="lbl">Distancia al stop</span><span class="num">5.00%</span></div>
+        <div class="li"><span class="lbl">Tamaño de la posición</span><span class="num">$4,000</span></div>
+        <div class="li"><span class="lbl">Cantidad</span><span class="num">0.066667 BTC</span></div>
+        <div class="li"><span class="lbl">Margen requerido</span><span class="num">$800</span></div>
+        <div class="li"><span class="lbl">Si toca el stop</span><span class="num coral">−$200 → $19,800</span></div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step"><span class="idx"></span><div class="body">El stop sale solo: <span class="mono">60,000 − (2 × 1,500) = $57,000</span>. No lo eliges tú, lo dicta la volatilidad del activo.</div></div>
+      <div class="step"><span class="idx"></span><div class="body">A partir de ahí el cálculo es idéntico al de la pestaña 1. Si el activo se vuelve más movido (ATR sube), el stop se aleja y la posición se reduce automáticamente para mantener el riesgo en $200.</div></div>
+    </div>
+
+    <div class="banner caution tip"><span class="ico">!</span><span>Multiplicadores típicos: 1.5× para stops ceñidos, 2× equilibrado, 3× para dar mucho margen. Más margen = posición más pequeña.</span></div>
+  </article>
+
+  <!-- Ejemplo 4 -->
+  <article class="example">
+    <div class="ex-tag"><span class="num">4</span> Criterio de Kelly</div>
+    <h2 class="ex-title">¿Cuánto arriesgar según mi ventaja?</h2>
+    <p class="ex-scene">Tras registrar 200 operaciones, un trader ve que gana el <b>55%</b> de las veces y que sus ganancias medias son <b>el doble</b> de sus pérdidas medias (pago 2:1). Kelly le dice qué fracción del capital maximiza el crecimiento a largo plazo. Usa la pestaña <b>Criterio de Kelly</b>.</p>
+
+    <div class="io">
+      <div class="col">
+        <div class="col-head">Lo que introduces</div>
+        <div class="li"><span class="lbl">Porcentaje de acierto</span><span class="num">55%</span></div>
+        <div class="li"><span class="lbl">Ratio de pago</span><span class="num">2 : 1</span></div>
+        <div class="li"><span class="lbl">Capital total</span><span class="num">$10,000</span></div>
+      </div>
+      <div class="col">
+        <div class="col-head out">Lo que obtienes</div>
+        <div class="li"><span class="lbl">Kelly completo</span><span class="num gold">32.50%</span></div>
+        <div class="li"><span class="lbl">Medio Kelly</span><span class="num">16.25%</span></div>
+        <div class="li"><span class="lbl">Cuarto Kelly</span><span class="num">8.13%</span></div>
+        <div class="li"><span class="lbl">Valor esperado</span><span class="num green">+0.65 R</span></div>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step"><span class="idx"></span><div class="body">La fórmula da <span class="mono">0.55 − (0.45 ÷ 2) = 0.325</span>, es decir, un 32.5% "óptimo".</div></div>
+      <div class="step"><span class="idx"></span><div class="body">Ese 32.5% es <b>brutalmente agresivo</b> para la práctica: una mala racha te arruina. Por eso casi nadie usa Kelly completo.</div></div>
+      <div class="step"><span class="idx"></span><div class="body">Lo sensato: aplicar medio o cuarto Kelly y, aun así, topar el riesgo en 1–2%. Ese 1–2% es el número que llevas luego a la casilla <b>Riesgo por operación</b> de las otras pestañas.</div></div>
+    </div>
+
+    <div class="banner caution tip"><span class="ico">!</span><span>Kelly solo es fiable si tu % de acierto y tu ratio de pago vienen de un historial real y amplio. Con pocas operaciones, los números engañan.</span></div>
+  </article>
+
+  <!-- Buenas prácticas -->
+  <article class="example">
+    <div class="ex-tag"><span class="num">✓</span> Buenas prácticas de riesgo</div>
+    <h2 class="ex-title">Seis reglas que resumen todo</h2>
+    <ul class="checklist">
+      <li><span class="ck">1</span><div><b>Decide la pérdida antes que el tamaño.</b> El tamaño de la posición es una consecuencia del riesgo, nunca al revés.</div></li>
+      <li><span class="ck">2</span><div><b>Mantén el riesgo en 1–2% por operación.</b> Sobrevivir a las malas rachas importa más que maximizar una operación.</div></li>
+      <li><span class="ck">3</span><div><b>El stop va donde tu idea se invalida</b> (un soporte, una resistencia o X×ATR), no a una distancia que "duela poco".</div></li>
+      <li><span class="ck">4</span><div><b>Revisa el aviso de liquidación.</b> Si el apalancamiento liquida antes que tu stop, tu "riesgo controlado" es una ilusión.</div></li>
+      <li><span class="ck">5</span><div><b>Cuenta comisiones, funding y slippage.</b> La pérdida real puede superar lo planificado, sobre todo en mercados rápidos.</div></li>
+      <li><span class="ck">6</span><div><b>Lleva un registro.</b> Es la única forma de conocer tu % de acierto y tu ratio de pago reales, los que necesita Kelly.</div></li>
+    </ul>
+
+    <div class="cta-row" style="margin-top:24px">
+      <a class="btn primary" href="index.html">Abrir la calculadora →</a>
+    </div>
+  </article>
+
+  <footer class="notes">
+    <p class="disclaimer"><b>Nota:</b> todos los ejemplos son ilustrativos. Los precios de liquidación son aproximados y no incluyen comisiones, funding ni deslizamiento. Esta herramienta es educativa y no constituye asesoramiento financiero.</p>
+  </footer>
+</main>
+
+</body>
+</html>
