@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guía Cripto — Inversión, Trading y Análisis Técnico</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0A0E15; --bg2:#0E141E; --surface:#141B27; --surface2:#1A2331;
+  --line:#26313F; --line-soft:#1D2632;
+  --text:#E9EEF4; --text2:#94A3B4; --text3:#657388;
+  --gold:#E9B44C; --gold-dim:#8a6d2f; --gold-soft:rgba(233,180,76,.10);
+  --bull:#16C784; --bear:#F6465D;
+  --bull-soft:rgba(22,199,132,.12); --bear-soft:rgba(246,70,93,.12);
+  --maxw:1080px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
+  font-size:16.5px; line-height:1.7; -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}
+h1,h2,h3,h4{font-family:"Space Grotesk",sans-serif;line-height:1.15;letter-spacing:-.01em}
+a{color:var(--gold);text-decoration:none}
+::selection{background:var(--gold);color:#0A0E15}
+
+/* progress + nav */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--gold);z-index:100;box-shadow:0 0 12px rgba(233,180,76,.6)}
+header.nav{
+  position:sticky;top:0;z-index:90;background:rgba(10,14,21,.82);
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line-soft);
+}
+.nav-inner{max-width:var(--maxw);margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:18px}
+.brand{display:flex;align-items:center;gap:9px;font-family:"Space Grotesk";font-weight:700;font-size:15px;white-space:nowrap}
+.brand .dot{width:11px;height:11px;border-radius:3px;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.navlinks{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.navlinks::-webkit-scrollbar{display:none}
+.navlinks a{
+  font-family:"IBM Plex Mono";font-size:12px;color:var(--text2);padding:6px 11px;
+  border-radius:7px;white-space:nowrap;transition:.15s;letter-spacing:.02em
+}
+.navlinks a:hover{color:var(--text);background:var(--surface)}
+.navlinks a.active{color:var(--gold);background:var(--gold-soft)}
+
+/* layout */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+section{scroll-margin-top:76px;padding:64px 0;border-top:1px solid var(--line-soft)}
+section:first-of-type{border-top:none}
+
+/* hero */
+.hero{padding:56px 0 40px;position:relative}
+.hero .eyebrow{font-family:"IBM Plex Mono";font-size:12.5px;letter-spacing:.22em;color:var(--gold);text-transform:uppercase;margin-bottom:20px}
+.hero h1{font-size:clamp(2.3rem,6vw,4.1rem);font-weight:700;letter-spacing:-.03em;max-width:16ch}
+.hero h1 .accent{color:var(--gold)}
+.hero .lede{color:var(--text2);font-size:clamp(1rem,2.4vw,1.18rem);max-width:60ch;margin-top:22px}
+.chart-frame{
+  margin-top:38px;background:linear-gradient(180deg,var(--bg2),#0b1119);
+  border:1px solid var(--line);border-radius:16px;padding:16px 8px 8px;
+  position:relative;overflow:hidden;
+}
+.chart-frame::before{
+  content:"BTC/USDT · 4H";position:absolute;top:14px;left:18px;
+  font-family:"IBM Plex Mono";font-size:11px;color:var(--text3);letter-spacing:.08em;z-index:2
+}
+.chart-frame svg{display:block;width:100%;height:auto}
+.snapshot{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:26px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:12px;overflow:hidden}
+.snap{background:var(--surface);padding:16px 18px}
+.snap .k{font-family:"IBM Plex Mono";font-size:10.5px;letter-spacing:.12em;color:var(--text3);text-transform:uppercase}
+.snap .v{font-family:"Space Grotesk";font-weight:700;font-size:1.5rem;margin-top:6px}
+.snap .s{font-family:"IBM Plex Mono";font-size:11.5px;margin-top:2px}
+.up{color:var(--bull)} .down{color:var(--bear)}
+.asof{font-family:"IBM Plex Mono";font-size:11px;color:var(--text3);margin-top:12px;text-align:right}
+
+/* section heads */
+.shead{display:flex;align-items:baseline;gap:16px;margin-bottom:8px}
+.snum{font-family:"IBM Plex Mono";font-size:13px;color:var(--gold);font-weight:500;padding-top:6px}
+.seyebrow{font-family:"IBM Plex Mono";font-size:12px;letter-spacing:.16em;color:var(--text3);text-transform:uppercase}
+h2.stitle{font-size:clamp(1.7rem,4vw,2.5rem);font-weight:700;margin:2px 0 14px}
+.intro{color:var(--text2);max-width:66ch;margin-bottom:30px;font-size:1.04rem}
+p{margin-bottom:14px}
+p strong,li strong{color:var(--text);font-weight:600}
+.lead-in{color:var(--text);font-weight:500}
+
+h3.sub{font-size:1.25rem;font-weight:600;margin:34px 0 12px;color:var(--text)}
+h3.sub .tick{color:var(--gold);font-family:"IBM Plex Mono";font-size:.85em;margin-right:8px}
+
+/* generic cards */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--surface);border:1px solid var(--line-soft);border-radius:13px;padding:20px 22px}
+.card h4{font-size:1.05rem;margin-bottom:8px;display:flex;align-items:center;gap:9px}
+.card p{color:var(--text2);font-size:.95rem;margin-bottom:0}
+.chip{font-family:"IBM Plex Mono";font-size:10px;padding:3px 8px;border-radius:20px;letter-spacing:.06em;text-transform:uppercase;font-weight:500}
+.chip.b{background:var(--bull-soft);color:var(--bull)}
+.chip.s{background:var(--bear-soft);color:var(--bear)}
+.chip.n{background:var(--gold-soft);color:var(--gold)}
+
+/* callouts */
+.callout{border-radius:13px;padding:18px 22px;margin:22px 0;border:1px solid;display:flex;gap:15px;align-items:flex-start}
+.callout .ic{font-family:"Space Grotesk";font-weight:700;font-size:1.1rem;flex-shrink:0;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;margin-top:1px}
+.callout p{margin:0;font-size:.96rem}
+.callout .t{font-weight:600;color:var(--text);display:block;margin-bottom:3px;font-family:"Space Grotesk"}
+.warn{background:var(--bear-soft);border-color:rgba(246,70,93,.35)}
+.warn .ic{background:var(--bear);color:#fff}
+.warn .t{color:var(--bear)}
+.tip{background:var(--bull-soft);border-color:rgba(22,199,132,.32)}
+.tip .ic{background:var(--bull);color:#04231a}
+.tip .t{color:var(--bull)}
+.info{background:var(--gold-soft);border-color:rgba(233,180,76,.32)}
+.info .ic{background:var(--gold);color:#241a05}
+.info .t{color:var(--gold)}
+
+/* coin table */
+.tablewrap{border:1px solid var(--line-soft);border-radius:13px;overflow:hidden;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th,td{text-align:left;padding:13px 16px;border-bottom:1px solid var(--line-soft);font-size:.94rem;vertical-align:top}
+th{font-family:"IBM Plex Mono";font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);background:var(--bg2)}
+tr:last-child td{border-bottom:none}
+td .rk{font-family:"IBM Plex Mono";color:var(--gold)}
+td .nm{font-weight:600;font-family:"Space Grotesk"}
+td .sy{font-family:"IBM Plex Mono";color:var(--text3);font-size:.85rem;margin-left:6px}
+td.desc{color:var(--text2)}
+tr:hover td{background:rgba(255,255,255,.015)}
+
+/* glossary */
+.gloss{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line-soft);border:1px solid var(--line-soft);border-radius:13px;overflow:hidden}
+.term{background:var(--surface);padding:16px 18px}
+.term dt{font-family:"Space Grotesk";font-weight:600;color:var(--text);margin-bottom:3px;font-size:.98rem}
+.term dt .en{font-family:"IBM Plex Mono";font-size:.72rem;color:var(--gold);font-weight:400;margin-left:6px}
+.term dd{color:var(--text2);font-size:.9rem;line-height:1.6}
+
+/* steps / numbered rules */
+.rules{counter-reset:r;display:grid;gap:12px;margin-top:8px}
+.rule{background:var(--surface);border:1px solid var(--line-soft);border-radius:12px;padding:16px 18px 16px 58px;position:relative}
+.rule::before{counter-increment:r;content:counter(r,decimal-leading-zero);position:absolute;left:18px;top:16px;font-family:"IBM Plex Mono";color:var(--gold);font-weight:600;font-size:.95rem}
+.rule .rt{font-weight:600;font-family:"Space Grotesk";color:var(--text);display:block;margin-bottom:2px}
+.rule p{margin:0;color:var(--text2);font-size:.93rem}
+
+/* candle anatomy */
+.anatomy{background:linear-gradient(180deg,var(--bg2),#0b1119);border:1px solid var(--line);border-radius:16px;padding:26px;margin:24px 0}
+.anatomy svg{width:100%;height:auto;max-width:640px;display:block;margin:0 auto}
+.legend-row{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin-top:14px;font-family:"IBM Plex Mono";font-size:12px;color:var(--text2)}
+.legend-row span{display:flex;align-items:center;gap:7px}
+.legend-row i{width:13px;height:13px;border-radius:3px;display:inline-block}
+
+/* pattern gallery */
+.filterbar{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 24px}
+.filt{font-family:"IBM Plex Mono";font-size:12px;color:var(--text2);background:var(--surface);border:1px solid var(--line-soft);padding:8px 15px;border-radius:8px;cursor:pointer;transition:.15s;letter-spacing:.02em}
+.filt:hover{color:var(--text);border-color:var(--line)}
+.filt.on{background:var(--gold-soft);border-color:var(--gold);color:var(--gold)}
+.patterns{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pat{background:var(--surface);border:1px solid var(--line-soft);border-radius:13px;padding:18px;transition:.25s}
+.pat.hide{display:none}
+.pat .phead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:12px}
+.pat h4{font-size:1rem;margin:0}
+.pat .pic{background:var(--bg2);border-radius:9px;padding:8px;margin-bottom:12px;display:grid;place-items:center}
+.pat .pic svg{width:100%;height:110px}
+.pat p{color:var(--text2);font-size:.88rem;margin:0}
+.pat .sig{font-family:"IBM Plex Mono";font-size:11px;margin-top:9px;color:var(--text3)}
+.pat .sig b{color:var(--text2);font-weight:500}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:44px 0 60px;margin-top:20px}
+.disc{background:var(--bear-soft);border:1px solid rgba(246,70,93,.3);border-radius:13px;padding:22px 24px}
+.disc h4{color:var(--bear);font-size:1.05rem;margin-bottom:10px}
+.disc p{color:var(--text2);font-size:.92rem;margin-bottom:10px}
+.foot-meta{font-family:"IBM Plex Mono";font-size:11.5px;color:var(--text3);margin-top:26px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.mini-note{font-family:"IBM Plex Mono";font-size:12px;color:var(--text3);margin-top:6px}
+
+@media (max-width:820px){
+  .g2,.g3,.patterns,.gloss,.two-col{grid-template-columns:1fr}
+  .snapshot{grid-template-columns:repeat(2,1fr)}
+  .brand span{display:none}
+  section{padding:48px 0}
+  body{font-size:15.8px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="dot"></span><span>MANUAL CRIPTO</span></div>
+    <nav class="navlinks">
+      <a href="#mercado">01 Mercado</a>
+      <a href="#blockchain">02 Blockchain</a>
+      <a href="#terminos">03 Términos</a>
+      <a href="#inversion">04 Inversión</a>
+      <a href="#futuros">05 Futuros</a>
+      <a href="#analisis">06 Análisis</a>
+      <a href="#velas">07 Velas</a>
+      <a href="#empezar">08 Empezar</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="eyebrow">Guía completa · Edición 2026</div>
+    <h1>Del <span class="accent">blockchain</span> a las velas japonesas</h1>
+    <p class="lede">Una ruta ordenada para entender el mercado cripto, invertir con cabeza, sobrevivir a la volatilidad y aprender a leer un gráfico como lo hace un trader de futuros. Con foco especial en análisis técnico y velas japonesas.</p>
+
+    <div class="chart-frame">
+      <svg viewBox="0 0 820 340" xmlns="http://www.w3.org/2000/svg" aria-label="Gráfico de velas ilustrativo BTC/USDT">
+<rect x="13.2" y="311.0" width="13.2" height="21.0" fill="var(--bull)" opacity="0.28" rx="1"/>
+<rect x="36.8" y="285.2" width="13.2" height="46.8" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="60.5" y="311.8" width="13.2" height="20.2" fill="var(--bull)" opacity="0.28" rx="1"/>
+<rect x="84.1" y="299.0" width="13.2" height="33.0" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="107.8" y="312.0" width="13.2" height="20.0" fill="var(--bull)" opacity="0.28" rx="1"/>
+<rect x="131.4" y="307.5" width="13.2" height="24.5" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="155.1" y="282.2" width="13.2" height="49.8" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="178.7" y="294.8" width="13.2" height="37.2" fill="var(--bull)" opacity="0.28" rx="1"/>
+<rect x="202.4" y="279.0" width="13.2" height="53.0" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="226.0" y="309.0" width="13.2" height="23.0" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="249.7" y="283.3" width="13.2" height="48.7" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="273.3" y="284.8" width="13.2" height="47.2" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="297.0" y="325.1" width="13.2" height="6.9" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="320.6" y="274.8" width="13.2" height="57.2" fill="var(--bull)" opacity="0.28" rx="1"/>
+<rect x="344.3" y="286.5" width="13.2" height="45.5" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="367.9" y="289.6" width="13.2" height="42.4" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="391.6" y="287.3" width="13.2" height="44.7" fill="var(--bull)" opacity="0.28" rx="1"/>
+<rect x="415.2" y="277.4" width="13.2" height="54.6" fill="var(--bull)" opacity="0.28" rx="1"/>
+<rect x="438.8" y="300.1" width="13.2" height="31.9" fill="var(--bull)" opacity="0.28" rx="1"/>
+<rect x="462.5" y="320.6" width="13.2" height="11.4" fill="var(--bull)" opacity="0.28" rx="1"/>
+<rect x="486.1" y="268.0" width="13.2" height="64.0" fill="var(--bull)" opacity="0.28" rx="1"/>
+<rect x="509.8" y="304.5" width="13.2" height="27.5" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="533.4" y="296.2" width="13.2" height="35.8" fill="var(--bull)" opacity="0.28" rx="1"/>
+<rect x="557.1" y="314.9" width="13.2" height="17.1" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="580.7" y="303.4" width="13.2" height="28.6" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="604.4" y="296.1" width="13.2" height="35.9" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="628.0" y="317.0" width="13.2" height="15.0" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="651.7" y="305.0" width="13.2" height="27.0" fill="var(--bull)" opacity="0.28" rx="1"/>
+<rect x="675.3" y="303.0" width="13.2" height="29.0" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="699.0" y="319.2" width="13.2" height="12.8" fill="var(--bull)" opacity="0.28" rx="1"/>
+<rect x="722.6" y="307.4" width="13.2" height="24.6" fill="var(--bull)" opacity="0.28" rx="1"/>
+<rect x="746.3" y="316.8" width="13.2" height="15.2" fill="var(--bear)" opacity="0.28" rx="1"/>
+<rect x="769.9" y="298.8" width="13.2" height="33.2" fill="var(--bull)" opacity="0.28" rx="1"/>
+<rect x="793.6" y="279.0" width="13.2" height="53.0" fill="var(--bear)" opacity="0.28" rx="1"/>
+<line x1="19.8" y1="20.4" x2="19.8" y2="60.5" stroke="var(--bull)" stroke-width="1.6"/>
+<rect x="13.2" y="32.9" width="13.2" height="1.5" fill="var(--bull)" rx="1.2"/>
+<line x1="43.5" y1="14.0" x2="43.5" y2="77.3" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="36.8" y="32.9" width="13.2" height="28.7" fill="var(--bear)" rx="1.2"/>
+<line x1="67.1" y1="29.2" x2="67.1" y2="81.3" stroke="var(--bull)" stroke-width="1.6"/>
+<rect x="60.5" y="52.7" width="13.2" height="8.9" fill="var(--bull)" rx="1.2"/>
+<line x1="90.8" y1="37.5" x2="90.8" y2="116.8" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="84.1" y="52.7" width="13.2" height="34.6" fill="var(--bear)" rx="1.2"/>
+<line x1="114.4" y1="57.9" x2="114.4" y2="101.0" stroke="var(--bull)" stroke-width="1.6"/>
+<rect x="107.8" y="84.6" width="13.2" height="2.7" fill="var(--bull)" rx="1.2"/>
+<line x1="138.1" y1="61.5" x2="138.1" y2="116.5" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="131.4" y="84.6" width="13.2" height="10.1" fill="var(--bear)" rx="1.2"/>
+<line x1="161.7" y1="62.9" x2="161.7" y2="155.6" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="155.1" y="94.7" width="13.2" height="33.3" fill="var(--bear)" rx="1.2"/>
+<line x1="185.4" y1="110.1" x2="185.4" y2="162.8" stroke="var(--bull)" stroke-width="1.6"/>
+<rect x="178.7" y="125.0" width="13.2" height="3.0" fill="var(--bull)" rx="1.2"/>
+<line x1="209.0" y1="115.0" x2="209.0" y2="176.0" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="202.4" y="125.0" width="13.2" height="32.4" fill="var(--bear)" rx="1.2"/>
+<line x1="232.6" y1="128.9" x2="232.6" y2="170.9" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="226.0" y="157.3" width="13.2" height="2.6" fill="var(--bear)" rx="1.2"/>
+<line x1="256.3" y1="139.2" x2="256.3" y2="197.6" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="249.7" y="159.9" width="13.2" height="29.9" fill="var(--bear)" rx="1.2"/>
+<line x1="279.9" y1="164.0" x2="279.9" y2="244.4" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="273.3" y="189.8" width="13.2" height="25.9" fill="var(--bear)" rx="1.2"/>
+<line x1="303.6" y1="192.6" x2="303.6" y2="248.4" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="297.0" y="215.8" width="13.2" height="1.5" fill="var(--bear)" rx="1.2"/>
+<line x1="327.2" y1="171.4" x2="327.2" y2="243.2" stroke="var(--bull)" stroke-width="1.6"/>
+<rect x="320.6" y="187.1" width="13.2" height="29.5" fill="var(--bull)" rx="1.2"/>
+<line x1="350.9" y1="163.4" x2="350.9" y2="230.2" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="344.3" y="187.1" width="13.2" height="19.8" fill="var(--bear)" rx="1.2"/>
+<line x1="374.5" y1="187.1" x2="374.5" y2="250.0" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="367.9" y="206.9" width="13.2" height="12.3" fill="var(--bear)" rx="1.2"/>
+<line x1="398.2" y1="167.3" x2="398.2" y2="239.5" stroke="var(--bull)" stroke-width="1.6"/>
+<rect x="391.6" y="201.1" width="13.2" height="18.1" fill="var(--bull)" rx="1.2"/>
+<line x1="421.8" y1="129.5" x2="421.8" y2="209.5" stroke="var(--bull)" stroke-width="1.6"/>
+<rect x="415.2" y="155.2" width="13.2" height="45.9" fill="var(--bull)" rx="1.2"/>
+<line x1="445.5" y1="110.4" x2="445.5" y2="180.5" stroke="var(--bull)" stroke-width="1.6"/>
+<rect x="438.8" y="137.3" width="13.2" height="18.0" fill="var(--bull)" rx="1.2"/>
+<line x1="469.1" y1="97.7" x2="469.1" y2="167.5" stroke="var(--bull)" stroke-width="1.6"/>
+<rect x="462.5" y="132.9" width="13.2" height="4.4" fill="var(--bull)" rx="1.2"/>
+<line x1="492.8" y1="70.0" x2="492.8" y2="150.6" stroke="var(--bull)" stroke-width="1.6"/>
+<rect x="486.1" y="84.9" width="13.2" height="48.0" fill="var(--bull)" rx="1.2"/>
+<line x1="516.4" y1="59.0" x2="516.4" y2="117.7" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="509.8" y="84.9" width="13.2" height="25.6" fill="var(--bear)" rx="1.2"/>
+<line x1="540.1" y1="55.1" x2="540.1" y2="121.9" stroke="var(--bull)" stroke-width="1.6"/>
+<rect x="533.4" y="75.0" width="13.2" height="35.5" fill="var(--bull)" rx="1.2"/>
+<line x1="563.7" y1="65.0" x2="563.7" y2="90.6" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="557.1" y="75.0" width="13.2" height="7.3" fill="var(--bear)" rx="1.2"/>
+<line x1="587.4" y1="53.5" x2="587.4" y2="115.8" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="580.7" y="82.3" width="13.2" height="23.1" fill="var(--bear)" rx="1.2"/>
+<line x1="611.0" y1="91.6" x2="611.0" y2="148.4" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="604.4" y="105.4" width="13.2" height="25.1" fill="var(--bear)" rx="1.2"/>
+<line x1="634.6" y1="98.8" x2="634.6" y2="150.2" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="628.0" y="130.5" width="13.2" height="10.8" fill="var(--bear)" rx="1.2"/>
+<line x1="658.3" y1="94.3" x2="658.3" y2="163.7" stroke="var(--bull)" stroke-width="1.6"/>
+<rect x="651.7" y="113.8" width="13.2" height="27.4" fill="var(--bull)" rx="1.2"/>
+<line x1="681.9" y1="81.8" x2="681.9" y2="168.1" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="675.3" y="113.8" width="13.2" height="24.0" fill="var(--bear)" rx="1.2"/>
+<line x1="705.6" y1="100.2" x2="705.6" y2="152.5" stroke="var(--bull)" stroke-width="1.6"/>
+<rect x="699.0" y="131.7" width="13.2" height="6.1" fill="var(--bull)" rx="1.2"/>
+<line x1="729.2" y1="102.7" x2="729.2" y2="148.7" stroke="var(--bull)" stroke-width="1.6"/>
+<rect x="722.6" y="121.3" width="13.2" height="10.5" fill="var(--bull)" rx="1.2"/>
+<line x1="752.9" y1="89.2" x2="752.9" y2="167.5" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="746.3" y="121.3" width="13.2" height="12.0" fill="var(--bear)" rx="1.2"/>
+<line x1="776.5" y1="121.2" x2="776.5" y2="145.0" stroke="var(--bull)" stroke-width="1.6"/>
+<rect x="769.9" y="132.1" width="13.2" height="1.5" fill="var(--bull)" rx="1.2"/>
+<line x1="800.2" y1="118.8" x2="800.2" y2="180.8" stroke="var(--bear)" stroke-width="1.6"/>
+<rect x="793.6" y="132.1" width="13.2" height="35.3" fill="var(--bear)" rx="1.2"/>
+<line x1="0" y1="37.6" x2="820" y2="37.6" stroke="var(--gold)" stroke-width="1.1" stroke-dasharray="5 5" opacity="0.75"/>
+<text x="10" y="31.6" fill="var(--gold)" font-family="IBM Plex Mono, monospace" font-size="11" opacity="0.9">RESISTENCIA</text>
+<line x1="0" y1="217.0" x2="820" y2="217.0" stroke="var(--gold)" stroke-width="1.1" stroke-dasharray="5 5" opacity="0.55"/>
+<text x="10" y="233.0" fill="var(--gold)" font-family="IBM Plex Mono, monospace" font-size="11" opacity="0.75">SOPORTE</text>
+
+      </svg>
+    </div>
+
+    <div class="snapshot">
+      <div class="snap"><div class="k">Bitcoin (BTC)</div><div class="v mono">≈ $64.000</div><div class="s down mono">soporte ~$63.800</div></div>
+      <div class="snap"><div class="k">Dominancia BTC</div><div class="v mono">≈ 55%</div><div class="s mono" style="color:var(--text3)">del mercado total</div></div>
+      <div class="snap"><div class="k">Cap. total</div><div class="v mono">≈ $3,8 B</div><div class="s mono" style="color:var(--text3)">billones USD</div></div>
+      <div class="snap"><div class="k">Miedo y codicia</div><div class="v mono">28</div><div class="s down mono">Miedo</div></div>
+    </div>
+    <div class="asof">Datos aproximados a finales de julio de 2026. Los precios cambian constantemente — verifica siempre en tiempo real.</div>
+  </div>
+
+  <!-- 01 MERCADO -->
+  <section id="mercado">
+    <div class="shead"><div class="snum">01</div><div><div class="seyebrow">Panorama</div><h2 class="stitle">El mercado hoy y las criptos más conocidas</h2></div></div>
+    <p class="intro">Una criptomoneda es un activo digital que vive en una red descentralizada llamada <em>blockchain</em> (lo vemos en la sección 02). Nadie la emite de forma central como un banco: las transacciones las validan y registran miles de computadoras repartidas por el mundo.</p>
+
+    <p>A mediados de 2026 el mercado cripto en conjunto vale alrededor de <strong>3,8 billones de dólares</strong>, y <strong>Bitcoin representa por sí solo algo más de la mitad</strong> de ese valor. Ha sido un año volátil: tras marcar máximos históricos por encima de los $120.000 en 2025 y rozar los $97.000 a comienzos de 2026, el precio corrigió y lleva meses moviéndose en un rango más bajo, cerca de los $64.000. La entrada de fondos institucionales a través de los ETF de contado ha sido uno de los grandes motores de esta etapa.</p>
+
+    <h3 class="sub"><span class="tick">▸</span> Las 10 criptomonedas más conocidas por capitalización</h3>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>#</th><th>Activo</th><th>Qué es en una frase</th></tr></thead>
+        <tbody>
+          <tr><td class="rk">01</td><td><span class="nm">Bitcoin</span><span class="sy">BTC</span></td><td class="desc">La primera y más grande. "Oro digital": reserva de valor con oferta limitada a 21 millones de monedas.</td></tr>
+          <tr><td class="rk">02</td><td><span class="nm">Ethereum</span><span class="sy">ETH</span></td><td class="desc">La gran plataforma de contratos inteligentes. Base de DeFi, NFTs y miles de tokens y aplicaciones.</td></tr>
+          <tr><td class="rk">03</td><td><span class="nm">Solana</span><span class="sy">SOL</span></td><td class="desc">Blockchain muy rápida y de comisiones bajas, popular para DeFi, pagos y aplicaciones con mucho uso.</td></tr>
+          <tr><td class="rk">04</td><td><span class="nm">XRP</span><span class="sy">XRP</span></td><td class="desc">Enfocada en pagos y transferencias transfronterizas rápidas y baratas entre entidades.</td></tr>
+          <tr><td class="rk">05</td><td><span class="nm">BNB</span><span class="sy">BNB</span></td><td class="desc">Token del ecosistema Binance. Paga comisiones con descuento y potencia su cadena (BNB Chain).</td></tr>
+          <tr><td class="rk">06</td><td><span class="nm">Cardano</span><span class="sy">ADA</span></td><td class="desc">Plataforma de contratos inteligentes con enfoque académico y desarrollo por fases revisadas.</td></tr>
+          <tr><td class="rk">07</td><td><span class="nm">Chainlink</span><span class="sy">LINK</span></td><td class="desc">"Oráculo" que conecta datos del mundo real (precios, clima, eventos) con los contratos inteligentes.</td></tr>
+          <tr><td class="rk">08</td><td><span class="nm">Toncoin</span><span class="sy">TON</span></td><td class="desc">Ligada a Telegram: pagos y mini-aplicaciones integradas dentro del mensajero.</td></tr>
+          <tr><td class="rk">09</td><td><span class="nm">Avalanche</span><span class="sy">AVAX</span></td><td class="desc">Plataforma de contratos inteligentes de alta velocidad, con "subredes" personalizables.</td></tr>
+          <tr><td class="rk">10</td><td><span class="nm">Sui</span><span class="sy">SUI</span></td><td class="desc">Blockchain nueva de alto rendimiento; de las de mayor crecimiento entrando a 2026.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mini-note">Ranking orientativo por capitalización a mediados de 2026. El top 10 rota cada año: nombres como Tron (TRX), que mueve gran parte de las stablecoins, o Hyperliquid (HYPE), ligada a un exchange de futuros descentralizado, también aparecen arriba según el momento.</p>
+
+    <div class="callout info">
+      <div class="ic">i</div>
+      <p><span class="t">¿Y las stablecoins?</span>USDT (Tether) y USDC son "monedas estables" atadas al dólar 1:1. No buscan revalorizarse, así que suelen excluirse de las listas de "mejores para invertir", pero son clave: sirven para operar sin salir a dinero fiat y para <em>refugiarte</em> cuando el mercado cae.</p>
+    </div>
+  </section>
+
+  <!-- 02 BLOCKCHAIN -->
+  <section id="blockchain">
+    <div class="shead"><div class="snum">02</div><div><div class="seyebrow">El fundamento</div><h2 class="stitle">¿Qué es una blockchain?</h2></div></div>
+    <p class="intro">Imagina un libro de cuentas gigante, público, que en lugar de estar guardado en un solo banco está copiado idéntico en miles de computadoras a la vez. Cada vez que alguien hace una transacción, todas esas copias se actualizan y se ponen de acuerdo. Eso es, en esencia, una <strong>blockchain</strong> (cadena de bloques).</p>
+
+    <div class="grid g2">
+      <div class="card"><h4>📦 Bloques encadenados</h4><p>Las transacciones se agrupan en "bloques". Cada bloque lleva una huella criptográfica (<em>hash</em>) del bloque anterior, así que quedan encadenados en orden. Cambiar uno rompería toda la cadena a partir de ahí.</p></div>
+      <div class="card"><h4>🌐 Descentralización</h4><p>No hay una autoridad central. La red la mantienen miles de nodos independientes. Nadie puede apagarla, censurarla ni editar el historial por su cuenta.</p></div>
+      <div class="card"><h4>🔒 Inmutabilidad</h4><p>Una vez confirmada, una transacción es prácticamente imposible de borrar o alterar. El registro es permanente y auditable por cualquiera.</p></div>
+      <div class="card"><h4>🤝 Consenso</h4><p>Para añadir un bloque, la red debe "estar de acuerdo". Los dos métodos más comunes son Prueba de Trabajo (PoW, la de Bitcoin) y Prueba de Participación (PoS, la de Ethereum).</p></div>
+    </div>
+
+    <h3 class="sub"><span class="tick">▸</span> Cómo viaja una transacción, paso a paso</h3>
+    <div class="rules">
+      <div class="rule"><span class="rt">Inicias el envío</span><p>Firmas la transacción con tu <em>clave privada</em> desde tu wallet (billetera). Es tu firma digital: sin ella, nadie puede mover tus fondos.</p></div>
+      <div class="rule"><span class="rt">Se difunde a la red</span><p>La transacción se transmite a los nodos, que verifican que realmente tienes los fondos y que la firma es válida.</p></div>
+      <div class="rule"><span class="rt">Se incluye en un bloque</span><p>Los validadores (mineros en PoW, validadores en PoS) empaquetan tu transacción junto a otras en un nuevo bloque.</p></div>
+      <div class="rule"><span class="rt">Queda confirmada</span><p>El bloque se añade a la cadena y se replica en toda la red. A partir de ahí tu transacción es permanente e irreversible.</p></div>
+    </div>
+
+    <div class="callout tip"><div class="ic">✓</div><p><span class="t">La frase que resume todo</span>"No confíes, verifica". La blockchain sustituye la confianza en un intermediario por la verificación matemática que cualquiera puede comprobar.</p></div>
+  </section>
+
+  <!-- 03 TERMINOS -->
+  <section id="terminos">
+    <div class="shead"><div class="snum">03</div><div><div class="seyebrow">Vocabulario</div><h2 class="stitle">Términos que todo inversor debe manejar</h2></div></div>
+    <p class="intro">Antes de invertir un céntimo, conviene hablar el idioma. Estos son los conceptos que verás una y otra vez en exchanges, gráficos y comunidades.</p>
+
+    <h3 class="sub"><span class="tick">▸</span> Básicos del ecosistema</h3>
+    <dl class="gloss">
+      <div class="term"><dt>Wallet <span class="en">billetera</span></dt><dd>App o dispositivo donde guardas tus criptos. "Caliente" (conectada a internet) o "fría" (offline, más segura).</dd></div>
+      <div class="term"><dt>Clave privada / Seed phrase <span class="en">frase semilla</span></dt><dd>La contraseña maestra de tu wallet. Quien la tenga, controla tus fondos. Nunca se comparte ni se guarda online.</dd></div>
+      <div class="term"><dt>Exchange <span class="en">CEX / DEX</span></dt><dd>Plataforma para comprar y vender. Centralizado (Binance, Coinbase) o descentralizado (sin intermediario, como Uniswap).</dd></div>
+      <div class="term"><dt>Altcoin</dt><dd>Cualquier criptomoneda que no sea Bitcoin. "Alt" = alternativa.</dd></div>
+      <div class="term"><dt>Stablecoin</dt><dd>Cripto atada a un valor estable (normalmente el dólar), como USDT o USDC. Sirve para operar y refugiarse.</dd></div>
+      <div class="term"><dt>Token vs Coin</dt><dd>Una "coin" tiene su propia blockchain (BTC, ETH). Un "token" vive encima de otra cadena (miles sobre Ethereum).</dd></div>
+      <div class="term"><dt>Gas fee <span class="en">comisión de red</span></dt><dd>Lo que pagas para que la red procese tu transacción. Sube cuando hay congestión.</dd></div>
+      <div class="term"><dt>DeFi</dt><dd>Finanzas descentralizadas: préstamos, intercambios e intereses sin bancos, mediante contratos inteligentes.</dd></div>
+    </dl>
+
+    <h3 class="sub"><span class="tick">▸</span> Mercado y precio</h3>
+    <dl class="gloss">
+      <div class="term"><dt>Capitalización <span class="en">market cap</span></dt><dd>Precio × monedas en circulación. Mide el "tamaño" de una cripto, no solo su precio unitario.</dd></div>
+      <div class="term"><dt>Volumen</dt><dd>Cuánto se ha operado en un periodo. Mucho volumen = más liquidez y movimientos más fiables.</dd></div>
+      <div class="term"><dt>Liquidez / Slippage</dt><dd>Facilidad para comprar/vender sin mover el precio. Poca liquidez provoca "slippage": ejecutas a un precio peor.</dd></div>
+      <div class="term"><dt>ATH / ATL</dt><dd>Máximo histórico / mínimo histórico de precio.</dd></div>
+      <div class="term"><dt>Mercado alcista / bajista <span class="en">bull / bear</span></dt><dd>Tendencia general al alza (bull) o a la baja (bear).</dd></div>
+      <div class="term"><dt>Halving</dt><dd>Evento cada ~4 años en Bitcoin que reduce a la mitad la emisión de nuevas monedas. Reduce la oferta nueva.</dd></div>
+      <div class="term"><dt>Dominancia BTC</dt><dd>Qué porcentaje del mercado total representa Bitcoin. Sube en la incertidumbre, baja en "temporada de altcoins".</dd></div>
+      <div class="term"><dt>Whale <span class="en">ballena</span></dt><dd>Inversor con una cantidad tan grande que sus movimientos pueden mover el precio.</dd></div>
+    </dl>
+
+    <h3 class="sub"><span class="tick">▸</span> Operativa y jerga</h3>
+    <dl class="gloss">
+      <div class="term"><dt>HODL</dt><dd>Mantener a largo plazo pase lo que pase, sin vender en el pánico. Nació de un error de tecleo de "hold".</dd></div>
+      <div class="term"><dt>DYOR</dt><dd>"Do Your Own Research": investiga por tu cuenta antes de invertir. No sigas ciegamente a nadie.</dd></div>
+      <div class="term"><dt>FOMO / FUD</dt><dd>Miedo a quedarte fuera (comprar por euforia) / Miedo, incertidumbre y duda (vender por pánico). Tus dos enemigos.</dd></div>
+      <div class="term"><dt>Long / Short</dt><dd>Apostar a que el precio sube (long) o baja (short). Clave en futuros.</dd></div>
+      <div class="term"><dt>Apalancamiento <span class="en">leverage</span></dt><dd>Operar con dinero prestado para multiplicar la posición… y también las pérdidas. Peligroso.</dd></div>
+      <div class="term"><dt>Liquidación</dt><dd>Cuando una posición apalancada pierde tanto que el exchange la cierra a la fuerza. Pierdes el margen.</dd></div>
+      <div class="term"><dt>Staking</dt><dd>Bloquear monedas para ayudar a validar la red y recibir recompensas, como un "interés".</dd></div>
+      <div class="term"><dt>Rug pull</dt><dd>Estafa en la que los creadores de un proyecto desaparecen con el dinero de los inversores.</dd></div>
+    </dl>
+  </section>
+
+  <!-- 04 INVERSION -->
+  <section id="inversion">
+    <div class="shead"><div class="snum">04</div><div><div class="seyebrow">Inversión</div><h2 class="stitle">Cómo entrar y cómo sobrevivir en el mercado</h2></div></div>
+    <p class="intro">Invertir en cripto no es adivinar el futuro: es gestionar riesgo mientras el tiempo trabaja a tu favor. La diferencia entre quien dura años y quien se quema en una semana casi nunca es la elección de la moneda, sino la <strong>gestión del riesgo y las emociones</strong>.</p>
+
+    <h3 class="sub"><span class="tick">▸</span> Cómo se invierte, en la práctica</h3>
+    <div class="rules">
+      <div class="rule"><span class="rt">Elige y verifica un exchange serio</span><p>Regístrate en una plataforma con reputación y liquidez (Binance, Coinbase, Kraken…), completa la verificación (KYC) y activa la seguridad al máximo.</p></div>
+      <div class="rule"><span class="rt">Deposita dinero que puedas perder</span><p>Transfiere solo capital que no necesites para vivir. En cripto, dar por perdido lo que inviertes es la actitud sana de partida.</p></div>
+      <div class="rule"><span class="rt">Compra al contado (spot)</span><p>En el mercado "spot" compras la moneda de verdad y es tuya. Es el punto de partida recomendado, sin apalancamiento.</p></div>
+      <div class="rule"><span class="rt">Decide custodia</span><p>Puedes dejarla en el exchange (cómodo) o retirarla a tu propia wallet (más control y seguridad). Para cantidades importantes: wallet fría.</p></div>
+    </div>
+
+    <div class="callout warn"><div class="ic">!</div><p><span class="t">"Not your keys, not your coins"</span>Si tus monedas están en un exchange, en realidad dependes de que ese exchange no quiebre ni sea hackeado. Para tenencias grandes o de largo plazo, controlar tú mismo las claves reduce ese riesgo.</p></div>
+
+    <h3 class="sub"><span class="tick">▸</span> Las 10 reglas para sobrevivir a la volatilidad</h3>
+    <div class="rules">
+      <div class="rule"><span class="rt">Invierte solo lo que puedas perder</span><p>Nunca uses el dinero del alquiler, deudas o emergencias. La regla número uno, y la que más se incumple.</p></div>
+      <div class="rule"><span class="rt">Promedia tus compras (DCA)</span><p>En lugar de meter todo de golpe, compra cantidades fijas de forma periódica. Reduce el impacto de comprar "justo en el pico".</p></div>
+      <div class="rule"><span class="rt">Diversifica, sin exagerar</span><p>No pongas todo en una sola moneda ni te disperses en 40. Un núcleo sólido (BTC/ETH) y pocas apuestas medidas suele bastar.</p></div>
+      <div class="rule"><span class="rt">Ten un plan escrito</span><p>Define de antemano por qué compras, a qué precio tomarías ganancias y dónde asumirías la pérdida. Decidir en caliente es decidir mal.</p></div>
+      <div class="rule"><span class="rt">Toma ganancias y rebalancea</span><p>Nadie quebró por asegurar beneficios. Retira parte cuando algo sube mucho y devuelve tu cartera a su reparto objetivo.</p></div>
+      <div class="rule"><span class="rt">Asume que las caídas son normales</span><p>Caídas del 50–80% han ocurrido varias veces incluso en Bitcoin. Si eso te haría entrar en pánico, tu posición es demasiado grande.</p></div>
+      <div class="rule"><span class="rt">Domina el FOMO y el pánico</span><p>Cuando "todo el mundo gana" suele ser tarde para comprar; cuando "todo el mundo se rinde" suele ser tarde para vender.</p></div>
+      <div class="rule"><span class="rt">Blinda tu seguridad</span><p>2FA con app (no SMS), contraseñas únicas, y máxima desconfianza ante enlaces, DMs y "soportes" que te escriben. El phishing es la estafa nº1.</p></div>
+      <div class="rule"><span class="rt">Desconfía de lo que suena perfecto</span><p>Rendimientos "garantizados", dobla-tu-dinero, y tokens que un influencer promociona con urgencia: casi siempre son trampas.</p></div>
+      <div class="rule"><span class="rt">Piensa en años, no en días</span><p>El interés compuesto y la paciencia han recompensado más que el trading frenético a la gran mayoría de la gente.</p></div>
+    </div>
+  </section>
+
+  <!-- 05 FUTUROS -->
+  <section id="futuros">
+    <div class="shead"><div class="snum">05</div><div><div class="seyebrow">Trading de futuros</div><h2 class="stitle">Cómo operan los traders profesionales</h2></div></div>
+    <p class="intro">Los futuros permiten apostar al alza (<em>long</em>) o a la baja (<em>short</em>) usando apalancamiento, es decir, controlando una posición mayor que tu dinero real. Es la parte más lucrativa… y con diferencia la más peligrosa del mercado.</p>
+
+    <div class="callout warn"><div class="ic">!</div><p><span class="t">La realidad que casi nadie te cuenta</span>La gran mayoría de los traders minoristas que operan con apalancamiento <strong>pierden dinero</strong> a lo largo del tiempo. El apalancamiento no es un atajo para hacerte rico rápido: es un multiplicador que amplifica tanto las ganancias como las pérdidas, y acelera las liquidaciones. Trátalo con respeto o, mejor aún, empieza sin él.</p></div>
+
+    <h3 class="sub"><span class="tick">▸</span> Conceptos clave de futuros</h3>
+    <div class="grid g2">
+      <div class="card"><h4>Perpetuos <span class="chip n">perp</span></h4><p>Contratos de futuros sin fecha de vencimiento, los más usados en cripto. Se mantienen alineados al precio spot mediante el <em>funding rate</em>.</p></div>
+      <div class="card"><h4>Apalancamiento</h4><p>x5, x10, x50… Con x10, un movimiento del 10% en tu contra <strong>liquida toda tu posición</strong>. A más apalancamiento, más cerca está tu precio de liquidación.</p></div>
+      <div class="card"><h4>Margen y liquidación</h4><p>El margen es el dinero que respalda tu posición. Si el precio se mueve lo suficiente en tu contra, el exchange cierra la posición y pierdes ese margen.</p></div>
+      <div class="card"><h4>Funding rate</h4><p>Pago periódico entre longs y shorts. Si es muy positivo, hay euforia compradora (y tú pagas por estar long). Es una pista del sentimiento.</p></div>
+    </div>
+
+    <h3 class="sub"><span class="tick">▸</span> Qué hacen distinto los profesionales</h3>
+    <p class="lead-in">El trader rentable no acierta más que tú: pierde mejor. Su ventaja está en el proceso, no en la predicción.</p>
+    <div class="rules">
+      <div class="rule"><span class="rt">Gestión de riesgo antes que nada</span><p>Arriesgan un porcentaje fijo y pequeño por operación, típicamente <strong>1–2% de su cuenta</strong>. Así ninguna operación individual puede hundirlos.</p></div>
+      <div class="rule"><span class="rt">Stop loss siempre, sin excepción</span><p>Antes de entrar ya saben en qué punto admiten estar equivocados y salen. Sin stop, una sola operación puede borrar meses de trabajo.</p></div>
+      <div class="rule"><span class="rt">Relación riesgo/beneficio favorable</span><p>Buscan ganar al menos 2 o 3 veces lo que arriesgan (1:2, 1:3). Con eso pueden fallar más de la mitad de las veces y seguir siendo rentables.</p></div>
+      <div class="rule"><span class="rt">Tamaño de posición calculado</span><p>El apalancamiento no lo eligen "a ojo": lo derivan de cuánto quieren arriesgar y de dónde ponen el stop. La posición se ajusta al riesgo, no al revés.</p></div>
+      <div class="rule"><span class="rt">Operan por confluencia</span><p>No entran por una sola señal. Esperan a que varias cosas coincidan: tendencia + soporte/resistencia + patrón de velas + volumen.</p></div>
+      <div class="rule"><span class="rt">Llevan un diario de trading</span><p>Registran cada operación y la revisan. Es como mejoran: encontrando sus propios patrones de error, no repitiéndolos.</p></div>
+      <div class="rule"><span class="rt">Controlan el ego y la emoción</span><p>No "se vengan" del mercado ni doblan la apuesta tras perder. La disciplina y la paciencia valen más que cualquier indicador.</p></div>
+    </div>
+
+    <div class="callout info"><div class="ic">i</div><p><span class="t">Ejemplo de dimensionar el riesgo</span>Cuenta de $1.000, arriesgas el 2% = $20 por operación. Si tu stop está a un 4% del precio de entrada, tu posición debe ser de $500 (porque el 4% de $500 = $20). El apalancamiento sale de ahí, no de "cuánto quiero ganar". Es la lógica inversa a como opera quien luego se liquida.</p></div>
+  </section>
+
+  <!-- 06 ANALISIS -->
+  <section id="analisis">
+    <div class="shead"><div class="snum">06</div><div><div class="seyebrow">Análisis técnico</div><h2 class="stitle">Las herramientas del gráfico</h2></div></div>
+    <p class="intro">El análisis técnico estudia el precio y el volumen para estimar probabilidades, no certezas. La idea de fondo: la psicología de la multitud deja huellas repetibles en el gráfico. Estas son las herramientas base que combinan casi todos los traders.</p>
+
+    <div class="grid g2">
+      <div class="card"><h4>📈 Tendencia y estructura</h4><p>Lo primero. Alcista = máximos y mínimos cada vez más altos; bajista = cada vez más bajos; lateral = rango. "La tendencia es tu amiga": operar a su favor tiene más probabilidades.</p></div>
+      <div class="card"><h4>🧱 Soporte y resistencia</h4><p>Zonas donde el precio ha rebotado (soporte, suelo) o se ha frenado (resistencia, techo) varias veces. Son los niveles donde más ocurre la acción.</p></div>
+      <div class="card"><h4>📏 Medias móviles (SMA/EMA)</h4><p>Suavizan el precio para ver la dirección. Las de 50 y 200 son clásicas. El "cruce dorado" (50 sobre 200) es señal alcista; el "de la muerte", bajista.</p></div>
+      <div class="card"><h4>⚡ RSI</h4><p>Mide la fuerza del movimiento de 0 a 100. Por encima de 70 se considera "sobrecomprado"; por debajo de 30, "sobrevendido". Sus <em>divergencias</em> con el precio avisan de agotamiento.</p></div>
+      <div class="card"><h4>🌊 MACD</h4><p>Compara dos medias para medir el <em>momentum</em>. Sus cruces y su histograma ayudan a detectar cambios de impulso en la tendencia.</p></div>
+      <div class="card"><h4>🎚️ Bandas de Bollinger</h4><p>Bandas que se ensanchan con la volatilidad y se estrechan en la calma. Un estrechamiento fuerte suele preceder a un gran movimiento.</p></div>
+      <div class="card"><h4>🌀 Fibonacci</h4><p>Niveles de retroceso (0,382 · 0,5 · 0,618) donde el precio suele "descansar" dentro de una tendencia antes de continuar.</p></div>
+      <div class="card"><h4>📊 Volumen</h4><p>Confirma o desmiente los movimientos. Una ruptura con mucho volumen es más fiable; una subida con volumen escaso, sospechosa.</p></div>
+    </div>
+
+    <div class="callout tip"><div class="ic">✓</div><p><span class="t">La regla que une todo: multi-marco temporal + confluencia</span>Analiza de mayor a menor: primero la tendencia en el gráfico diario/4h, luego afina la entrada en el de menor plazo. Y nunca operes por una sola señal: busca que la tendencia, el nivel, el patrón de velas y el volumen apunten en la misma dirección. Eso es <em>confluencia</em>.</p></div>
+  </section>
+
+  <!-- 07 VELAS -->
+  <section id="velas">
+    <div class="shead"><div class="snum">07</div><div><div class="seyebrow">El corazón de la guía</div><h2 class="stitle">Velas japonesas: anatomía y patrones</h2></div></div>
+    <p class="intro">Cada vela resume toda la batalla entre compradores y vendedores durante un periodo de tiempo. Aprender a leerlas es, literalmente, aprender a leer el mercado. Empecemos por su anatomía y por cómo interpretar lo que te muestra una plataforma como Binance.</p>
+
+    <h3 class="sub"><span class="tick">▸</span> Anatomía de una vela</h3>
+    <p>Una vela representa cuatro precios de un periodo: <strong>apertura</strong> (open), <strong>cierre</strong> (close), <strong>máximo</strong> (high) y <strong>mínimo</strong> (low). El rectángulo central es el <strong>cuerpo</strong> (entre apertura y cierre) y las líneas finas son las <strong>mechas o sombras</strong> (hasta el máximo y el mínimo).</p>
+
+    <div class="anatomy">
+      <svg viewBox="0 0 580 300" xmlns="http://www.w3.org/2000/svg" aria-label="Diagrama de anatomía de una vela japonesa">
+        <!-- GREEN bullish candle x=170 -->
+        <line x1="170" y1="48" x2="170" y2="118" stroke="var(--bull)" stroke-width="3"/>
+        <rect x="148" y="118" width="44" height="80" rx="2" fill="var(--bull)"/>
+        <line x1="170" y1="198" x2="170" y2="262" stroke="var(--bull)" stroke-width="3"/>
+        <!-- leader lines (dotted) -->
+        <g stroke="var(--gold-dim)" stroke-width="1" stroke-dasharray="3 3">
+          <line x1="145" y1="48" x2="170" y2="48"/>
+          <line x1="120" y1="83" x2="170" y2="83"/>
+          <line x1="130" y1="118" x2="170" y2="118"/>
+          <line x1="126" y1="158" x2="148" y2="158"/>
+          <line x1="130" y1="198" x2="170" y2="198"/>
+          <line x1="120" y1="230" x2="170" y2="230"/>
+          <line x1="145" y1="262" x2="170" y2="262"/>
+        </g>
+        <g font-family="IBM Plex Mono" font-size="12.5" fill="var(--text2)" text-anchor="end">
+          <text x="140" y="52">Máximo (High)</text>
+          <text x="115" y="87">Mecha superior</text>
+          <text x="125" y="122" fill="var(--bull)">Cierre (Close)</text>
+          <text x="121" y="162" fill="var(--text)">Cuerpo</text>
+          <text x="125" y="202" fill="var(--bull)">Apertura (Open)</text>
+          <text x="115" y="234">Mecha inferior</text>
+          <text x="140" y="266">Mínimo (Low)</text>
+        </g>
+        <text x="170" y="290" font-family="Space Grotesk" font-weight="700" font-size="13" fill="var(--bull)" text-anchor="middle">ALCISTA · VERDE</text>
+
+        <!-- RED bearish candle x=430 -->
+        <line x1="430" y1="55" x2="430" y2="105" stroke="var(--bear)" stroke-width="3"/>
+        <rect x="408" y="105" width="44" height="95" rx="2" fill="var(--bear)"/>
+        <line x1="430" y1="200" x2="430" y2="252" stroke="var(--bear)" stroke-width="3"/>
+        <g stroke="var(--gold-dim)" stroke-width="1" stroke-dasharray="3 3">
+          <line x1="452" y1="108" x2="472" y2="108"/>
+          <line x1="452" y1="197" x2="472" y2="197"/>
+        </g>
+        <g font-family="IBM Plex Mono" font-size="12.5" fill="var(--bear)" text-anchor="start">
+          <text x="476" y="112">Apertura (Open)</text>
+          <text x="476" y="201">Cierre (Close)</text>
+        </g>
+        <text x="430" y="290" font-family="Space Grotesk" font-weight="700" font-size="13" fill="var(--bear)" text-anchor="middle">BAJISTA · ROJO</text>
+      </svg>
+      <div class="legend-row">
+        <span><i style="background:var(--bull)"></i> Cierra por encima de la apertura → sube → verde</span>
+        <span><i style="background:var(--bear)"></i> Cierra por debajo de la apertura → baja → rojo</span>
+      </div>
+    </div>
+
+    <h3 class="sub"><span class="tick">▸</span> Cómo leer el gráfico que te muestra Binance</h3>
+    <div class="grid g2">
+      <div class="card"><h4>🟢🔴 El color</h4><p>Verde = en ese periodo el precio cerró por encima de donde abrió (ganaron los compradores). Rojo = cerró por debajo (ganaron los vendedores). Es lo primero que ve tu ojo.</p></div>
+      <div class="card"><h4>🖱️ Pasa el cursor</h4><p>Al posar el ratón (o tocar) una vela, Binance te muestra sus cuatro valores O-H-L-C y el volumen exactos de ese periodo. Úsalo para leer la vela con precisión.</p></div>
+      <div class="card"><h4>⏱️ El marco temporal</h4><p>Arriba eliges la temporalidad: 1m, 5m, 15m, 1h, 4h, 1D, 1S… Cada vela representa ese lapso. Una vela de "1D" resume un día entero; una de "1m", un minuto.</p></div>
+      <div class="card"><h4>📊 Las barras de volumen</h4><p>Debajo del precio, las barras muestran cuánto se operó en cada vela. Verdes/rojas acompañan el color de la vela. Confirman la fuerza del movimiento.</p></div>
+      <div class="card"><h4>🕯️ La vela en formación</h4><p>La última vela a la derecha <strong>aún no ha cerrado</strong>: cambia en tiempo real hasta que termina su periodo. No juzgues un patrón hasta que la vela cierre.</p></div>
+      <div class="card"><h4>🔀 Spot vs Futuros</h4><p>El gráfico de "Spot" es el precio de compra real; el de "Futuros/Perpetuos" es el de los contratos apalancados. Pueden diferir ligeramente por el funding.</p></div>
+    </div>
+
+    <div class="callout warn"><div class="ic">!</div><p><span class="t">Un patrón NO es una bola de cristal</span>Las velas dan <em>probabilidades</em>, no certezas. Un mismo patrón significa poco en el aire: cobra sentido según <strong>dónde aparece</strong> (en un soporte/resistencia, dentro de qué tendencia), con qué <strong>volumen</strong> y si la <strong>siguiente vela lo confirma</strong>. Contexto siempre por encima del patrón.</p></div>
+
+    <h3 class="sub"><span class="tick">▸</span> Galería de patrones esenciales</h3>
+    <p>Filtra por tipo. Cada patrón indica una posible reacción, pero recuerda: espera el cierre, mira el contexto y confirma con volumen.</p>
+    <div class="filterbar">
+      <div class="filt on" data-f="all">Todos</div>
+      <div class="filt" data-f="alcista">◭ Alcistas</div>
+      <div class="filt" data-f="bajista">◮ Bajistas</div>
+      <div class="filt" data-f="indecision">◯ Indecisión</div>
+    </div>
+
+    <div class="patterns">
+
+      <!-- DOJI -->
+      <div class="pat" data-type="indecision">
+        <div class="phead"><h4>Doji</h4><span class="chip n">Indecisión</span></div>
+        <div class="pic"><svg viewBox="0 0 150 130"><line x1="75" y1="15" x2="75" y2="115" stroke="var(--gold)" stroke-width="3"/><rect x="55" y="63" width="40" height="4" fill="var(--gold)"/></svg></div>
+        <p>Apertura y cierre casi idénticos: el cuerpo es una línea. Fuerzas empatadas.</p>
+        <div class="sig"><b>Señal:</b> posible cambio o pausa. Muy potente tras una tendencia fuerte.</div>
+      </div>
+
+      <!-- MARTILLO -->
+      <div class="pat" data-type="alcista">
+        <div class="phead"><h4>Martillo</h4><span class="chip b">Alcista</span></div>
+        <div class="pic"><svg viewBox="0 0 150 130"><line x1="75" y1="24" x2="75" y2="112" stroke="var(--bull)" stroke-width="3"/><rect x="58" y="28" width="34" height="20" rx="2" fill="var(--bull)"/></svg></div>
+        <p>Cuerpo pequeño arriba y mecha inferior larga: los vendedores empujaron abajo pero perdieron.</p>
+        <div class="sig"><b>Señal:</b> giro alcista si aparece en un suelo o soporte.</div>
+      </div>
+
+      <!-- ESTRELLA FUGAZ -->
+      <div class="pat" data-type="bajista">
+        <div class="phead"><h4>Estrella fugaz</h4><span class="chip s">Bajista</span></div>
+        <div class="pic"><svg viewBox="0 0 150 130"><line x1="75" y1="18" x2="75" y2="106" stroke="var(--bear)" stroke-width="3"/><rect x="58" y="82" width="34" height="20" rx="2" fill="var(--bear)"/></svg></div>
+        <p>El espejo del martillo: cuerpo abajo y mecha superior larga. Los compradores subieron y fracasaron.</p>
+        <div class="sig"><b>Señal:</b> giro bajista si aparece en un techo o resistencia.</div>
+      </div>
+
+      <!-- MARUBOZU -->
+      <div class="pat" data-type="alcista">
+        <div class="phead"><h4>Marubozu</h4><span class="chip b">Fuerza</span></div>
+        <div class="pic"><svg viewBox="0 0 150 130"><rect x="56" y="18" width="38" height="94" rx="2" fill="var(--bull)"/></svg></div>
+        <p>Cuerpo grande sin mechas (o casi). Un bando dominó de principio a fin del periodo.</p>
+        <div class="sig"><b>Señal:</b> momentum fuerte en la dirección del cuerpo (verde=alcista, rojo=bajista).</div>
+      </div>
+
+      <!-- ENVOLVENTE ALCISTA -->
+      <div class="pat" data-type="alcista">
+        <div class="phead"><h4>Envolvente alcista</h4><span class="chip b">Alcista</span></div>
+        <div class="pic"><svg viewBox="0 0 150 130"><line x1="52" y1="34" x2="52" y2="96" stroke="var(--bear)" stroke-width="2.6"/><rect x="38" y="50" width="28" height="26" rx="2" fill="var(--bear)"/><line x1="98" y1="24" x2="98" y2="104" stroke="var(--bull)" stroke-width="2.6"/><rect x="82" y="36" width="30" height="56" rx="2" fill="var(--bull)"/></svg></div>
+        <p>Una vela verde grande "envuelve" por completo a la roja anterior. Los compradores toman el control.</p>
+        <div class="sig"><b>Señal:</b> giro alcista, especialmente tras una caída.</div>
+      </div>
+
+      <!-- ENVOLVENTE BAJISTA -->
+      <div class="pat" data-type="bajista">
+        <div class="phead"><h4>Envolvente bajista</h4><span class="chip s">Bajista</span></div>
+        <div class="pic"><svg viewBox="0 0 150 130"><line x1="52" y1="40" x2="52" y2="102" stroke="var(--bull)" stroke-width="2.6"/><rect x="38" y="58" width="28" height="26" rx="2" fill="var(--bull)"/><line x1="98" y1="30" x2="98" y2="110" stroke="var(--bear)" stroke-width="2.6"/><rect x="82" y="44" width="30" height="56" rx="2" fill="var(--bear)"/></svg></div>
+        <p>Una vela roja grande envuelve a la verde anterior. Los vendedores toman el control.</p>
+        <div class="sig"><b>Señal:</b> giro bajista, sobre todo tras una subida.</div>
+      </div>
+
+      <!-- HARAMI -->
+      <div class="pat" data-type="indecision">
+        <div class="phead"><h4>Harami</h4><span class="chip n">Indecisión</span></div>
+        <div class="pic"><svg viewBox="0 0 150 130"><line x1="52" y1="18" x2="52" y2="102" stroke="var(--bear)" stroke-width="2.6"/><rect x="36" y="28" width="32" height="60" rx="2" fill="var(--bear)"/><line x1="98" y1="48" x2="98" y2="78" stroke="var(--bull)" stroke-width="2.6"/><rect x="84" y="54" width="28" height="18" rx="2" fill="var(--bull)"/></svg></div>
+        <p>Una vela grande y luego una pequeña "dentro" de ella. El impulso previo se frena.</p>
+        <div class="sig"><b>Señal:</b> posible agotamiento o giro. Necesita confirmación.</div>
+      </div>
+
+      <!-- ESTRELLA DE LA MAÑANA -->
+      <div class="pat" data-type="alcista">
+        <div class="phead"><h4>Estrella de la mañana</h4><span class="chip b">Alcista</span></div>
+        <div class="pic"><svg viewBox="0 0 150 130"><line x1="35" y1="22" x2="35" y2="82" stroke="var(--bear)" stroke-width="2.4"/><rect x="23" y="28" width="24" height="48" rx="2" fill="var(--bear)"/><line x1="75" y1="88" x2="75" y2="112" stroke="var(--gold)" stroke-width="2.4"/><rect x="63" y="94" width="24" height="10" rx="2" fill="var(--gold)"/><line x1="115" y1="30" x2="115" y2="92" stroke="var(--bull)" stroke-width="2.4"/><rect x="103" y="40" width="24" height="46" rx="2" fill="var(--bull)"/></svg></div>
+        <p>Tres velas: roja grande, una pequeña de indecisión abajo, y verde grande que recupera. Suelo clásico.</p>
+        <div class="sig"><b>Señal:</b> giro alcista de alta fiabilidad.</div>
+      </div>
+
+      <!-- ESTRELLA DE LA TARDE -->
+      <div class="pat" data-type="bajista">
+        <div class="phead"><h4>Estrella de la tarde</h4><span class="chip s">Bajista</span></div>
+        <div class="pic"><svg viewBox="0 0 150 130"><line x1="35" y1="38" x2="35" y2="100" stroke="var(--bull)" stroke-width="2.4"/><rect x="23" y="46" width="24" height="46" rx="2" fill="var(--bull)"/><line x1="75" y1="16" x2="75" y2="40" stroke="var(--gold)" stroke-width="2.4"/><rect x="63" y="22" width="24" height="10" rx="2" fill="var(--gold)"/><line x1="115" y1="34" x2="115" y2="96" stroke="var(--bear)" stroke-width="2.4"/><rect x="103" y="40" width="24" height="48" rx="2" fill="var(--bear)"/></svg></div>
+        <p>El espejo de la anterior: verde grande, pequeña arriba, y roja grande. Techo clásico.</p>
+        <div class="sig"><b>Señal:</b> giro bajista de alta fiabilidad.</div>
+      </div>
+
+      <!-- TRES SOLDADOS -->
+      <div class="pat" data-type="alcista">
+        <div class="phead"><h4>Tres soldados blancos</h4><span class="chip b">Alcista</span></div>
+        <div class="pic"><svg viewBox="0 0 150 130"><line x1="35" y1="55" x2="35" y2="88" stroke="var(--bull)" stroke-width="2.4"/><rect x="24" y="60" width="22" height="22" rx="2" fill="var(--bull)"/><line x1="75" y1="35" x2="75" y2="68" stroke="var(--bull)" stroke-width="2.4"/><rect x="64" y="40" width="22" height="22" rx="2" fill="var(--bull)"/><line x1="115" y1="15" x2="115" y2="48" stroke="var(--bull)" stroke-width="2.4"/><rect x="104" y="20" width="22" height="22" rx="2" fill="var(--bull)"/></svg></div>
+        <p>Tres velas verdes consecutivas, cada una más alta. Compradores firmes y sostenidos.</p>
+        <div class="sig"><b>Señal:</b> fuerte impulso alcista / continuación.</div>
+      </div>
+
+      <!-- TRES CUERVOS -->
+      <div class="pat" data-type="bajista">
+        <div class="phead"><h4>Tres cuervos negros</h4><span class="chip s">Bajista</span></div>
+        <div class="pic"><svg viewBox="0 0 150 130"><line x1="35" y1="15" x2="35" y2="48" stroke="var(--bear)" stroke-width="2.4"/><rect x="24" y="20" width="22" height="22" rx="2" fill="var(--bear)"/><line x1="75" y1="35" x2="75" y2="68" stroke="var(--bear)" stroke-width="2.4"/><rect x="64" y="40" width="22" height="22" rx="2" fill="var(--bear)"/><line x1="115" y1="55" x2="115" y2="88" stroke="var(--bear)" stroke-width="2.4"/><rect x="104" y="60" width="22" height="22" rx="2" fill="var(--bear)"/></svg></div>
+        <p>Tres velas rojas consecutivas, cada una más baja. Vendedores firmes y sostenidos.</p>
+        <div class="sig"><b>Señal:</b> fuerte impulso bajista / continuación.</div>
+      </div>
+
+    </div>
+
+    <h3 class="sub"><span class="tick">▸</span> Reglas de oro para operar con velas</h3>
+    <div class="grid g2">
+      <div class="card"><h4><span class="chip n">1</span> El contexto manda</h4><p>El mismo patrón vale mucho en una resistencia clave y casi nada en mitad de la nada. Ubícalo siempre.</p></div>
+      <div class="card"><h4><span class="chip n">2</span> Espera el cierre</h4><p>No actúes con la vela aún formándose: puede transformarse por completo antes de cerrar.</p></div>
+      <div class="card"><h4><span class="chip n">3</span> Confirma con volumen</h4><p>Un patrón de giro con volumen alto es mucho más fiable que uno con volumen flojo.</p></div>
+      <div class="card"><h4><span class="chip n">4</span> Combina, no aísles</h4><p>Velas + tendencia + soporte/resistencia + indicador. La confluencia es lo que da la ventaja.</p></div>
+    </div>
+  </section>
+
+  <!-- 08 EMPEZAR -->
+  <section id="empezar">
+    <div class="shead"><div class="snum">08</div><div><div class="seyebrow">Manos a la obra</div><h2 class="stitle">Por dónde empezar sin quemarte</h2></div></div>
+    <p class="intro">Si vas a combinar inversión y trading, este es un orden sensato para arrancar minimizando el riesgo mientras aprendes.</p>
+    <div class="rules">
+      <div class="rule"><span class="rt">Fórmate antes de arriesgar</span><p>Domina los conceptos de esta guía. Sigue gráficos a diario sin operar, solo observando cómo se forman las velas y reaccionan los niveles.</p></div>
+      <div class="rule"><span class="rt">Empieza en spot y a largo plazo</span><p>Construye una base con BTC/ETH mediante DCA. Es lo que te da tiempo y calma para aprender lo demás.</p></div>
+      <div class="rule"><span class="rt">Practica el trading en simulador</span><p>Usa una cuenta demo o "testnet" (Binance y otras la ofrecen). Aprende a fallar sin perder dinero real antes de arriesgar un euro.</p></div>
+      <div class="rule"><span class="rt">Si operas futuros, empieza minúsculo y sin apalancar</span><p>Cantidades pequeñas, apalancamiento bajo o nulo, stop loss siempre y máximo 1–2% de riesgo por operación.</p></div>
+      <div class="rule"><span class="rt">Escribe tu plan y tu diario</span><p>Antes de operar: entrada, stop y objetivo. Después: anota qué hiciste y por qué. Revisar es como se mejora de verdad.</p></div>
+      <div class="rule"><span class="rt">Protege tu capital y tu mente</span><p>Nunca inviertas lo que no puedas perder, activa toda la seguridad, y aléjate cuando estés en tilt emocional. La supervivencia es la meta.</p></div>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="disc">
+      <h4>⚠ Aviso importante</h4>
+      <p>Este documento es material <strong>educativo e informativo</strong>, no asesoramiento financiero, legal ni de inversión. No soy un asesor financiero y no conozco tu situación personal.</p>
+      <p>Las criptomonedas son activos <strong>muy volátiles y de alto riesgo</strong>. El trading de futuros con apalancamiento es especialmente peligroso: la mayoría de los operadores minoristas pierden dinero, y es posible perder todo el capital invertido con rapidez. Ninguna estrategia, patrón ni indicador garantiza beneficios.</p>
+      <p>Invierte únicamente dinero que puedas permitirte perder, investiga por tu cuenta (DYOR) y, si lo necesitas, consulta a un profesional acreditado y verifica la normativa de tu país.</p>
+    </div>
+    <div class="foot-meta">
+      <span>MANUAL CRIPTO · Guía educativa 2026</span>
+      <span>Datos de mercado aprox. a jul. 2026 — cambian en tiempo real</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// progress bar
+const prog=document.getElementById('progress');
+const onScroll=()=>{
+  const h=document.documentElement;
+  const p=h.scrollTop/(h.scrollHeight-h.clientHeight);
+  prog.style.width=(p*100)+'%';
+};
+document.addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+// active nav via IntersectionObserver
+const links=[...document.querySelectorAll('.navlinks a')];
+const map={};links.forEach(a=>map[a.getAttribute('href').slice(1)]=a);
+const io=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      links.forEach(l=>l.classList.remove('active'));
+      const a=map[e.target.id];if(a)a.classList.add('active');
+    }
+  });
+},{rootMargin:'-45% 0px -50% 0px'});
+document.querySelectorAll('section[id]').forEach(s=>io.observe(s));
+
+// pattern filter
+const filts=[...document.querySelectorAll('.filt')];
+const pats=[...document.querySelectorAll('.pat')];
+filts.forEach(f=>f.addEventListener('click',()=>{
+  filts.forEach(x=>x.classList.remove('on'));
+  f.classList.add('on');
+  const v=f.dataset.f;
+  pats.forEach(p=>{
+    const show=(v==='all'||p.dataset.type===v);
+    p.classList.toggle('hide',!show);
+  });
+}));
+</script>
+</body>
+</html>
